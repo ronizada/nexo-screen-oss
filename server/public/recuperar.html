@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#927ce7" />
+  <title>Recuperar senha — Nexo Screen</title>
+  <link rel="icon" href="/nexo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css?v=1" />
+</head>
+<body>
+  <section class="auth-gate">
+    <form id="recover-form" class="auth-card">
+      <div class="auth-brand">
+        <img src="/nexo.svg" alt="" width="36" height="36" />
+        <div>
+          <h1>Nexo Screen</h1>
+          <span>Recuperação de senha com token</span>
+        </div>
+      </div>
+
+      <p class="auth-desc">
+        Use o token temporário (ex.: <code>NEXO-XXXX-XXXX</code>) enviado pelo administrador para definir uma nova senha na sua conta.
+      </p>
+
+      <div class="field">
+        <label for="rec-user">Seu @usuário ou e-mail</label>
+        <input id="rec-user" type="text" placeholder="ex.: seu_usuario" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="rec-token">Token de recuperação</label>
+        <input id="rec-token" type="text" placeholder="NEXO-XXXX-XXXX" autocomplete="one-time-code" style="font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.06em" required />
+      </div>
+
+      <div class="field">
+        <label for="rec-pass">Nova senha (mínimo 8 caracteres)</label>
+        <input id="rec-pass" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+      </div>
+
+      <div class="field">
+        <label for="rec-pass2">Confirmar nova senha</label>
+        <input id="rec-pass2" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+      </div>
+
+      <p id="rec-error" class="form-error hidden" role="alert"></p>
+      <div id="rec-success" class="hidden" style="padding:14px;border-radius:12px;background:rgba(74,222,128,0.12);color:#86efac;font-size:13.5px;line-height:1.5"></div>
+
+      <button type="submit" id="rec-submit" class="btn-primary btn-full">Redefinir minha senha</button>
+      <a href="/" class="auth-back">← Ir para o site do Nexo Screen</a>
+    </form>
+  </section>
+
+  <script>
+    (() => {
+      const qs = new URLSearchParams(window.location.search);
+      const userEl = document.getElementById('rec-user');
+      const tokenEl = document.getElementById('rec-token');
+      if (qs.get('user')) userEl.value = qs.get('user');
+      if (qs.get('token')) tokenEl.value = qs.get('token').toUpperCase();
+
+      document.getElementById('recover-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = document.getElementById('rec-error');
+        const ok = document.getElementById('rec-success');
+        const btn = document.getElementById('rec-submit');
+        err.classList.add('hidden');
+        ok.classList.add('hidden');
+
+        const p1 = document.getElementById('rec-pass').value;
+        const p2 = document.getElementById('rec-pass2').value;
+        if (p1 !== p2) {
+          err.textContent = 'As duas senhas não conferem.';
+          err.classList.remove('hidden');
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/auth/recovery/token-reset', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              identifier: userEl.value.trim(),
+              token: tokenEl.value.trim(),
+              newPassword: p1,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data?.error?.message || 'Não foi possível redefinir a senha.');
+          ok.textContent = `Senha atualizada com sucesso para @${data.username}! Já pode abrir o Nexo Screen no Windows e entrar com a nova senha.`;
+          ok.classList.remove('hidden');
+          document.getElementById('rec-pass').value = '';
+          document.getElementById('rec-pass2').value = '';
+          tokenEl.value = '';
+        } catch (ex) {
+          err.textContent = ex.message;
+          err.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

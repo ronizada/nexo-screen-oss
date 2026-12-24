@@ -1,0 +1,19 @@
+{
+  "name": "nexo-screen-server",
+  "version": "1.0.0",
+  "description": "Servidor de sinalização WebRTC, contas, salas permanentes e Painel Admin do Nexo Screen",
+  "license": "MIT",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "ws": "^8.18.3"
+  }
+}

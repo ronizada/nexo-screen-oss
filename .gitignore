@@ -1,0 +1,15 @@
+node_modules/
+desktop/node_modules/
+server/node_modules/
+desktop/release/
+desktop/native/bin/
+desktop/config.json
+installer-web/dist/
+server/.env
+server/discloud.config
+.fontsource/
+*.tgz
+*.zip
+*.log
+.DS_Store
+Thumbs.db

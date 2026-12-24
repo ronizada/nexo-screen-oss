@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'" />
+  <title>Nexo Screen</title>
+  <link rel="stylesheet" href="./splash.css" />
+  <script src="./splash.js" defer></script>
+</head>
+<body>
+  <main class="splash-card" id="splash-card" data-phase="checking">
+    <button id="splash-close" class="splash-close" type="button" title="Fechar" aria-label="Fechar">×</button>
+
+    <div class="splash-center">
+      <div class="splash-logo-stage" aria-hidden="true">
+        <span class="splash-orbit splash-orbit--outer"></span>
+        <span class="splash-orbit splash-orbit--inner"></span>
+        <img class="splash-logo" src="../assets/nexo.svg" alt="Nexo Screen" />
+      </div>
+
+      <h1 id="splash-status" class="splash-status">Verificando atualizações...</h1>
+      <p id="splash-detail" class="splash-detail">Conectando ao Nexo Screen</p>
+
+      <div id="splash-progress-wrap" class="splash-progress-wrap hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="splash-progress-track">
+          <div id="splash-progress-fill" class="splash-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="splash-footer">
+      <span class="splash-brand">Nexo Screen</span>
+      <span id="splash-version" class="splash-version"></span>
+    </footer>
+  </main>
+</body>
+</html>

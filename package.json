@@ -1,0 +1,15 @@
+{
+  "name": "nexo-screen-oss",
+  "version": "1.0.0",
+  "description": "Nexo Screen — Compartilhamento de tela WebRTC (até 1440p 60 FPS) com captura de áudio nativa C++17 WASAPI no Windows, edição open-source self-hosted.",
+  "license": "MIT",
+  "scripts": {
+    "server": "npm --prefix server start",
+    "server:dev": "npm --prefix server run dev",
+    "desktop": "npm --prefix desktop start",
+    "test": "npm --prefix server test && npm --prefix desktop test",
+    "test:server": "npm --prefix server test",
+    "test:desktop": "npm --prefix desktop test",
+    "installer:win": "npm --prefix desktop run dist:win"
+  }
+}

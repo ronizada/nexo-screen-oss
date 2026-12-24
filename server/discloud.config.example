@@ -1,0 +1,11 @@
+# Exemplo de configuração para deploy na Discloud (https://discloud.com)
+# Renomeie para discloud.config e preencha o ID do seu subdomínio.
+NAME=NexoScreenAPI
+TYPE=site
+ID=meu-nexo-screen
+MAIN=src/index.js
+START=npm start
+RAM=1024
+VERSION=latest
+AUTORESTART=true
+VLAN=true

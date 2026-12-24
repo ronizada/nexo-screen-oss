@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#927ce7" />
+  <title>Nexo Admin &amp; Analytics</title>
+  <link rel="icon" href="/nexo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css?v=3" />
+</head>
+<body>
+  <!-- TELA DE CONFIGURAÇÃO INICIAL -->
+  <section id="view-setup" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="/nexo.svg" alt="" width="36" height="36" />
+        <div>
+          <h1>Nexo Admin</h1>
+          <span>Painel de monitoramento e analytics</span>
+        </div>
+      </div>
+      <h2>Ative o painel na Discloud</h2>
+      <p class="auth-desc">
+        Por segurança, o painel administrativo só abre depois que você define uma senha nas
+        <strong>Variáveis de Ambiente</strong> do app <code>nexo-screen</code> na Discloud:
+      </p>
+      <div class="env-list">
+        <div class="env-row"><code>ADMIN_PASSWORD</code><span>Sua senha forte de administrador (mín. 6 caracteres)</span></div>
+        <div class="env-row"><code>ADMIN_USER</code><span>Opcional — padrão: <strong>admin</strong></span></div>
+        <div class="env-row"><code>DISCLOUD_RAM_MB</code><span>Opcional — padrão: <strong>1024</strong></span></div>
+      </div>
+      <p class="auth-hint">Depois de salvar e reiniciar o app na Discloud, clique abaixo para entrar.</p>
+      <button type="button" id="btn-recheck-setup" class="btn-primary btn-full">Verificar novamente</button>
+    </div>
+  </section>
+
+  <!-- TELA DE LOGIN DO ADMIN -->
+  <section id="view-login" class="auth-gate hidden">
+    <form id="admin-login-form" class="auth-card" autocomplete="on">
+      <div class="auth-brand">
+        <img src="/nexo.svg" alt="" width="36" height="36" />
+        <div>
+          <h1>Nexo Admin</h1>
+          <span>Monitoramento, contas e telemetria</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="login-user">Usuário</label>
+        <input id="login-user" name="username" type="text" value="admin" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="login-pass">Senha de administrador</label>
+        <input id="login-pass" name="password" type="password" placeholder="Digite sua ADMIN_PASSWORD" autocomplete="current-password" required />
+      </div>
+      <p id="login-error" class="form-error hidden" role="alert"></p>
+      <button type="submit" id="btn-login-submit" class="btn-primary btn-full">Entrar no painel</button>
+      <a href="/" class="auth-back">← Voltar para o site do Nexo Screen</a>
+    </form>
+  </section>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div id="admin-app" class="admin-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a href="/" class="side-brand">
+          <img src="/nexo.svg" alt="" width="28" height="28" />
+          <div>
+            <strong>Nexo Screen</strong>
+            <span>Admin &amp; Analytics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="side-nav" aria-label="Seções do painel">
+        <button type="button" class="nav-item is-active" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Visão Geral</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Contas &amp; Tokens</span>
+          <span class="nav-badge" id="badge-users">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="rooms">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+          <span>Salas &amp; Lives</span>
+          <span class="nav-badge" id="badge-lives">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="ranking">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>Ranking &amp; Heatmap</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="telemetry">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          <span>Sistema, Banco &amp; Avisos</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="events">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Auditoria &amp; Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="health-pill" id="sidebar-health">
+          <span class="dot"></span>
+          <span id="sidebar-health-label">Saudável</span>
+        </div>
+        <div class="admin-who">
+          <span id="admin-user-label">admin</span>
+          <button type="button" id="btn-logout" class="btn-ghost-sm">Sair</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="page-title">Visão Geral</h2>
+          <span class="live-indicator" id="live-indicator"><i class="live-dot"></i>Ao vivo · 5s</span>
+        </div>
+        <div class="topbar-actions">
+          <div class="range-switch" role="group" aria-label="Período dos gráficos">
+            <button type="button" class="range-btn is-active" data-range="24h">24h</button>
+            <button type="button" class="range-btn" data-range="7d">7 dias</button>
+            <button type="button" class="range-btn" data-range="30d">30 dias</button>
+            <button type="button" class="range-btn" data-range="all">Tudo</button>
+          </div>
+          <button type="button" id="btn-toggle-live" class="btn-ghost-sm">Pausar</button>
+          <button type="button" id="btn-refresh" class="btn-ghost-sm">Atualizar</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- BANNER DE ALERTAS DE SOBRECARGA -->
+        <div id="alerts-container" class="alerts-stack hidden" role="status"></div>
+
+        <!-- ABA 1 · VISÃO GERAL -->
+        <section id="tab-overview" class="tab-panel">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Memória RAM (Discloud)</span>
+                <span class="kpi-chip" id="kpi-ram-pct">0%</span>
+              </div>
+              <div class="kpi-value" id="kpi-ram-val">0 MB</div>
+              <div class="meter-track"><div class="meter-fill" id="kpi-ram-bar"></div></div>
+              <div class="kpi-sub" id="kpi-ram-sub">Heap 0 MB · Limite 1024 MB</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">CPU &amp; Event Loop</span>
+                <span class="kpi-chip" id="kpi-loop-badge">OK</span>
+              </div>
+              <div class="kpi-value" id="kpi-cpu-val">0%</div>
+              <div class="meter-track"><div class="meter-fill" id="kpi-cpu-bar"></div></div>
+              <div class="kpi-sub" id="kpi-loop-sub">Lag P95: 0 ms · Uptime 0m</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Usuários &amp; Lives Agora</span>
+                <span class="kpi-chip is-violet" id="kpi-ws-badge">0 WS</span>
+              </div>
+              <div class="kpi-value" id="kpi-online-val">0</div>
+              <div class="kpi-sub" id="kpi-online-sub">0 em live · 0 salas ativas · Pico: 0</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Contas Registradas</span>
+                <span class="kpi-chip" id="kpi-db-badge">DB</span>
+              </div>
+              <div class="kpi-value" id="kpi-users-val">0</div>
+              <div class="kpi-sub" id="kpi-users-sub">+0 hoje · 0 sessões ativas</div>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Carga do Servidor (RAM &amp; Event Loop)</h3>
+                  <p>Acompanhe picos de memória e travamentos do Node.js</p>
+                </div>
+                <div class="legend">
+                  <span><i class="lg-dot lg-violet"></i>RAM (MB)</span>
+                  <span><i class="lg-dot lg-amber"></i>Lag (ms)</span>
+                </div>
+              </div>
+              <div id="chart-health" class="chart-box"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Tráfego &amp; Conexões Simultâneas</h3>
+                  <p>Requisições por intervalo e usuários ativos</p>
+                </div>
+                <div class="legend">
+                  <span><i class="lg-dot lg-green"></i>Usuários</span>
+                  <span><i class="lg-dot lg-sky"></i>Requisições</span>
+                </div>
+              </div>
+              <div id="chart-traffic" class="chart-box"></div>
+            </article>
+          </div>
+
+          <div class="split-panels">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Salas &amp; Transmissões Ativas</h3>
+                  <p>Monitoramento ao vivo de todas as salas conectadas</p>
+                </div>
+                <button type="button" class="link-btn" data-jump="rooms">Ver detalhes →</button>
+              </div>
+              <div id="overview-rooms-list" class="compact-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Eventos Recentes</h3>
+                  <p>Cadastros, lives, downloads e segurança</p>
+                </div>
+                <button type="button" class="link-btn" data-jump="events">Ver auditoria →</button>
+              </div>
+              <div id="overview-events-list" class="event-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ABA 2 · CONTAS & RECUPERAÇÃO DE SENHA -->
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="panel">
+            <div class="panel-head panel-head--wrap">
+              <div>
+                <h3>Contas Registradas &amp; Gestão</h3>
+                <p>Clique em qualquer pessoa para abrir o dossiê completo (salas, histórico, suspender ou excluir)</p>
+              </div>
+              <div class="search-wrap">
+                <input id="users-search" type="search" placeholder="Buscar por @usuario, nome ou e-mail..." />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Usuário</th>
+                    <th>Status</th>
+                    <th>Versão</th>
+                    <th>Último acesso</th>
+                    <th>Sessões</th>
+                    <th class="col-actions">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 3 · SALAS & LIVES AO VIVO -->
+        <section id="tab-rooms" class="tab-panel hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Salas Ativas Agora (Ao Vivo)</h3>
+                <p>Aparece automaticamente quando amigos entram em uma sala permanente ou rápida</p>
+              </div>
+              <span class="mono-muted" id="rooms-count-label">0 salas ativas</span>
+            </div>
+            <div id="rooms-full-list" class="rooms-grid"></div>
+          </div>
+
+          <div class="panel" style="margin-top: 16px;">
+            <div class="panel-head">
+              <div>
+                <h3>Salas Permanentes Cadastradas</h3>
+                <p>Clique em "Membros" para adicionar ou remover participantes de qualquer sala fixa</p>
+              </div>
+              <span class="mono-muted" id="spaces-count-label">0 salas</span>
+            </div>
+            <div id="spaces-full-list" class="rooms-grid"></div>
+          </div>
+        </section>
+
+        <!-- ABA 4 · RANKING & HEATMAP -->
+        <section id="tab-ranking" class="tab-panel hidden">
+          <div class="split-panels" style="margin-top: 0;">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 id="ranking-streamers-title">Top Streamers do Nexo</h3>
+                  <p>Quem mais transmitiu tela (horas ao vivo e total de transmissões)</p>
+                </div>
+              </div>
+              <div id="top-streamers-list" class="compact-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 id="ranking-spaces-title">Salas Mais Movimentadas</h3>
+                  <p>Ranking de salas permanentes por transmissões e membros</p>
+                </div>
+              </div>
+              <div id="top-spaces-list" class="compact-list"></div>
+            </article>
+          </div>
+
+          <article class="panel" style="margin-top: 16px;">
+            <div class="panel-head">
+              <div>
+                <h3 id="heatmap-title">Mapa de Calor de Horários (Horário de Brasília)</h3>
+                <p>Dias da semana × horas do dia em que o grupo mais usa o Nexo Screen</p>
+              </div>
+              <div class="heat-legend">
+                <span>Menos</span>
+                <i class="heat-lv0"></i><i class="heat-lv1"></i><i class="heat-lv2"></i><i class="heat-lv3"></i><i class="heat-lv4"></i>
+                <span>Mais</span>
+              </div>
+            </div>
+            <div id="activity-heatmap" class="heatmap-wrap"></div>
+          </article>
+        </section>
+
+        <!-- ABA 5 · SISTEMA, BANCO & AVISOS -->
+        <section id="tab-telemetry" class="tab-panel hidden">
+          <!-- AVISO GLOBAL / MODO MANUTENÇÃO -->
+          <article class="panel">
+            <div class="panel-head panel-head--wrap">
+              <div>
+                <h3>Aviso Global &amp; Modo Manutenção (Tempo Real)</h3>
+                <p>Envia um banner ao vivo para todos os apps Nexo Screen conectados (e aparece para quem abrir o app)</p>
+              </div>
+              <span class="status-tag" id="ann-status-pill"><i></i>Nenhum aviso ativo</span>
+            </div>
+
+            <form id="form-announcement" class="ann-form">
+              <div class="ann-tz-note" id="ann-tz-badge">Fuso local detectado automaticamente · Todos os horários são sincronizados em UTC para disparar no mesmo instante em qualquer país.</div>
+              <div class="ann-row">
+                <div class="field">
+                  <label for="ann-level">Tipo do aviso</label>
+                  <select id="ann-level">
+                    <option value="info">Informativo (roxo)</option>
+                    <option value="warn">Atenção / Atualização (âmbar)</option>
+                    <option value="maintenance">Manutenção / Reinício (vermelho)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ann-title">Título curto (opcional)</label>
+                  <input id="ann-title" type="text" maxlength="80" placeholder="ex.: Manutenção rápida" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="ann-message">Mensagem para os usuários</label>
+                <input id="ann-message" type="text" maxlength="260" placeholder="ex.: Vamos reiniciar o servidor em 2 minutos para aplicar melhorias." />
+              </div>
+              <div class="ann-row ann-row--schedule">
+                <div class="field">
+                  <label for="ann-schedule-mode">Quando disparar</label>
+                  <select id="ann-schedule-mode">
+                    <option value="now" selected>Agora (imediato)</option>
+                    <option value="scheduled">Agendar data e hora...</option>
+                  </select>
+                  <input id="ann-starts-at" type="datetime-local" class="ann-datetime hidden" aria-label="Data e hora de início" />
+                </div>
+                <div class="field">
+                  <label for="ann-duration-mode">Expiração automática</label>
+                  <select id="ann-duration-mode">
+                    <option value="2">Expira em 2 minutos</option>
+                    <option value="5">Expira em 5 minutos</option>
+                    <option value="15" selected>Expira em 15 minutos</option>
+                    <option value="30">Expira em 30 minutos</option>
+                    <option value="60">Expira em 1 hora</option>
+                    <option value="360">Expira em 6 horas</option>
+                    <option value="1440">Expira em 24 horas</option>
+                    <option value="custom">Até data e hora específica...</option>
+                    <option value="manual">Manual (não expira sozinho)</option>
+                  </select>
+                  <input id="ann-expires-at" type="datetime-local" class="ann-datetime hidden" aria-label="Data e hora de expiração" />
+                </div>
+              </div>
+              <div class="ann-actions">
+                <button type="button" id="btn-ann-clear" class="btn-ghost-sm is-danger">Encerrar aviso ativo</button>
+                <button type="submit" id="btn-ann-submit" class="btn-primary">Publicar aviso ao vivo</button>
+              </div>
+            </form>
+          </article>
+
+          <!-- KPIs WEBRTC & DOWNLOADS -->
+          <div class="kpi-grid" style="margin-top: 16px;">
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label">Rota WebRTC P2P Direta</span></div>
+              <div class="kpi-value" id="tel-p2p-pct">100%</div>
+              <div class="meter-track"><div class="meter-fill is-green" id="tel-p2p-bar" style="width:100%"></div></div>
+              <div class="kpi-sub" id="tel-p2p-sub">0 candidatos P2P · 0 TURN Relay</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label">Qualidade Média (Diagnósticos)</span></div>
+              <div class="kpi-value" id="tel-rtt-val">—</div>
+              <div class="kpi-sub" id="tel-fps-sub">FPS médio: — · Retentativas ICE: 0</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label" id="tel-dl-label">Downloads (24h)</span></div>
+              <div class="kpi-value" id="tel-dl-total">0</div>
+              <div class="kpi-sub" id="tel-dl-sub">0 online (Setup) · 0 offline</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label" id="tel-live-label">Horas Transmitidas (24h)</span></div>
+              <div class="kpi-value" id="tel-live-hours">0h</div>
+              <div class="kpi-sub" id="tel-http-sub">0 lives · Erros 4xx: 0 · 5xx: 0</div>
+            </article>
+          </div>
+
+          <!-- ARMAZENAMENTO POSTGRESQL -->
+          <div class="split-panels">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Armazenamento do PostgreSQL</h3>
+                  <p>Espaço real ocupado pelas tabelas no banco da Discloud</p>
+                </div>
+                <span class="kpi-chip is-violet" id="storage-total-chip">0 MB</span>
+              </div>
+              <div id="storage-tables-list" class="bar-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Mídias Salvas (Fotos &amp; Banners)</h3>
+                  <p>Peso exato das imagens de perfil e ícones de sala em BYTEA</p>
+                </div>
+              </div>
+              <div id="storage-media-list" class="bar-list"></div>
+            </article>
+          </div>
+
+          <!-- VERSÕES & CADASTROS -->
+          <div class="split-panels">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Adoção de Versões do App</h3>
+                  <p>Versões registradas nas contas e verificações de update</p>
+                </div>
+              </div>
+              <div id="versions-list" class="bar-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 id="signups-title">Novas Contas (24h)</h3>
+                  <p>Histórico de cadastros no Nexo Screen no período selecionado</p>
+                </div>
+              </div>
+              <div id="signups-list" class="bar-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ABA 6 · AUDITORIA & LOGS -->
+        <section id="tab-events" class="tab-panel hidden">
+          <div class="panel">
+            <div class="panel-head panel-head--wrap">
+              <div>
+                <h3>Auditoria &amp; Feed de Eventos</h3>
+                <p>Registro cronológico de segurança, lives, downloads e ações administrativas</p>
+              </div>
+              <div class="filter-bar" id="events-filter">
+                <button type="button" class="filter-chip is-active" data-kind="">Todos</button>
+                <button type="button" class="filter-chip" data-kind="register">Cadastros</button>
+                <button type="button" class="filter-chip" data-kind="login">Logins</button>
+                <button type="button" class="filter-chip" data-kind="live_start">Lives</button>
+                <button type="button" class="filter-chip" data-kind="download_web">Downloads</button>
+                <button type="button" class="filter-chip" data-kind="admin_token_created">Tokens Admin</button>
+                <button type="button" class="filter-chip" data-kind="server_error">Erros</button>
+              </div>
+            </div>
+            <div id="events-full-list" class="event-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- DRAWER LATERAL · DETALHES COMPLETOS DO USUÁRIO -->
+  <div id="drawer-user" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-user-name">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div class="user-row-flex">
+          <div id="drawer-user-avatar" class="user-avatar">?</div>
+          <div>
+            <h3 id="drawer-user-name">Carregando...</h3>
+            <span id="drawer-user-sub" class="mono-muted">@usuario</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="Fechar">✕</button>
+      </div>
+      <div id="drawer-user-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL · GERENCIAR MEMBROS DA SALA PERMANENTE -->
+  <div id="modal-space-members" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-space-title">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-head">
+        <h3 id="modal-space-title">Membros da sala</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Fechar">✕</button>
+      </div>
+      <form id="form-add-space-member" class="copy-row">
+        <input id="input-add-member" type="text" placeholder="Adicionar @usuario (ex.: willsxn)" required />
+        <button type="submit" class="btn-primary">Adicionar</button>
+      </form>
+      <div id="space-members-list" class="compact-list" style="max-height: 320px; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE TOKEN DE RECUPERAÇÃO -->
+  <div id="modal-token" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-token-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-token-title">Token de recuperação</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Fechar">✕</button>
+      </div>
+      <div id="token-step-config">
+        <p class="modal-desc">Gere um código temporário de uso único para <strong id="token-target-user">@usuario</strong> trocar a senha sem precisar da pergunta secreta.</p>
+        <div class="field">
+          <label for="token-ttl">Validade do token</label>
+          <select id="token-ttl">
+            <option value="15" selected>15 minutos (recomendado)</option>
+            <option value="30">30 minutos</option>
+            <option value="60">60 minutos</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost-sm" data-close-modal>Cancelar</button>
+          <button type="button" id="btn-confirm-token" class="btn-primary">Gerar token agora</button>
+        </div>
+      </div>
+
+      <div id="token-step-result" class="hidden">
+        <p class="modal-desc">Envie o código ou o link pronto abaixo para <strong id="token-res-user">@usuario</strong>. Ele funciona uma única vez.</p>
+        <div class="token-display">
+          <code id="token-code-out">NEXO-XXXX-XXXX</code>
+          <button type="button" id="btn-copy-token" class="btn-ghost-sm">Copiar código</button>
+        </div>
+        <div class="field">
+          <label>Link direto de recuperação</label>
+          <div class="copy-row">
+            <input id="token-url-out" type="text" readonly />
+            <button type="button" id="btn-copy-url" class="btn-primary">Copiar link</button>
+          </div>
+        </div>
+        <p class="modal-meta" id="token-expires-out"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE RESET DIRETO DE SENHA -->
+  <div id="modal-reset" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title">
+    <form id="form-direct-reset" class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-reset-title">Redefinir senha diretamente</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Fechar">✕</button>
+      </div>
+      <p class="modal-desc">Define uma nova senha para <strong id="reset-target-user">@usuario</strong> e encerra todas as sessões ativas da conta.</p>
+      <div class="field">
+        <label for="reset-new-pass">Nova senha (mínimo 8 caracteres)</label>
+        <input id="reset-new-pass" type="text" minlength="8" maxlength="128" placeholder="Digite a senha temporária" required />
+      </div>
+      <p id="reset-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost-sm" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn-primary">Salvar nova senha</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/admin.js?v=4" defer></script>
+</body>
+</html>

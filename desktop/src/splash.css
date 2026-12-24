@@ -1,0 +1,275 @@
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('./fonts/inter-latin-opsz-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #15161a;
+  color: #f3f4f8;
+  font-family: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.splash-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  background:
+    radial-gradient(220px 180px at 50% 34%, rgba(146, 124, 231, 0.14), transparent 72%),
+    #15161a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-app-region: drag;
+}
+
+.splash-card[data-phase="offline"] {
+  background:
+    radial-gradient(220px 180px at 50% 34%, rgba(244, 63, 94, 0.14), transparent 72%),
+    #15161a;
+}
+
+.splash-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.splash-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.splash-center {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.splash-logo-stage {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+}
+
+.splash-orbit {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.splash-orbit--outer {
+  inset: 0;
+  border: 2px solid transparent;
+  border-top-color: #927ce7;
+  border-right-color: rgba(146, 124, 231, 0.35);
+  animation: splash-spin 1.35s cubic-bezier(0.55, 0.2, 0.45, 0.85) infinite;
+}
+
+.splash-orbit--inner {
+  inset: 10px;
+  border: 1.5px solid rgba(146, 124, 231, 0.16);
+  border-bottom-color: rgba(182, 158, 255, 0.72);
+  animation: splash-spin-rev 2.2s linear infinite;
+}
+
+.splash-card[data-phase="offline"] .splash-orbit--outer {
+  border-top-color: #fb7185;
+  border-right-color: rgba(251, 113, 133, 0.32);
+  animation-duration: 2.2s;
+}
+
+.splash-card[data-phase="offline"] .splash-orbit--inner {
+  border-color: rgba(251, 113, 133, 0.16);
+  border-bottom-color: rgba(251, 191, 36, 0.65);
+}
+
+.splash-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px -8px rgba(146, 124, 231, 0.45);
+  animation: splash-float 2.4s ease-in-out infinite;
+}
+
+.splash-card[data-phase="downloading"] .splash-logo,
+.splash-card[data-phase="installing"] .splash-logo {
+  animation: splash-pulse 1.4s ease-in-out infinite;
+}
+
+.splash-status {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  color: #f3f4f8;
+  line-height: 1.3;
+}
+
+.splash-detail {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #9ba1b4;
+  min-height: 18px;
+  max-width: 245px;
+}
+
+.splash-progress-wrap {
+  width: 100%;
+  max-width: 224px;
+  margin-top: 6px;
+}
+
+.splash-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.splash-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #7c62e6, #a892ff);
+  transition: width 0.22s ease;
+}
+
+.splash-progress-wrap.is-indeterminate .splash-progress-fill {
+  width: 42%;
+  animation: splash-indeterminate 1.25s ease-in-out infinite;
+}
+
+.splash-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  -webkit-app-region: no-drag;
+}
+
+.splash-btn {
+  border: 0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.splash-btn:active {
+  transform: scale(0.96);
+}
+
+.splash-btn--primary {
+  padding: 7px 14px;
+  background: #927ce7;
+  color: #ffffff;
+}
+
+.splash-btn--primary:hover {
+  background: #a18df0;
+}
+
+.splash-btn--ghost {
+  padding: 6px 10px;
+  background: transparent;
+  color: #9ba1b4;
+}
+
+.splash-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f4f8;
+}
+
+.splash-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(155, 161, 180, 0.65);
+  padding-top: 8px;
+}
+
+.splash-version {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes splash-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes splash-spin-rev {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes splash-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.03); }
+}
+
+@keyframes splash-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+@keyframes splash-indeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-orbit--outer,
+  .splash-orbit--inner,
+  .splash-logo,
+  .splash-progress-wrap.is-indeterminate .splash-progress-fill {
+    animation: none;
+  }
+}

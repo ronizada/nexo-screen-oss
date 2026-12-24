@@ -1,0 +1,146 @@
+name: Nexo Screen — Build & Release Windows (NSIS + C++17)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: 'URL do seu servidor Nexo Screen (ex.: https://nexo.seudominio.com)'
+        required: false
+        default: ''
+      publish_release:
+        description: 'Publicar instalador em GitHub Release?'
+        type: boolean
+        default: false
+      release_tag:
+        description: 'Tag da release (ex.: v1.0.0 — usa o nome da tag quando acionado por push)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar servidor do build (opcional)
+        shell: pwsh
+        run: |
+          $url = "${{ inputs.server_url || vars.NEXO_SERVER_URL }}"
+          if ($url -and $url.Trim().Length -gt 0) {
+            $cfg = @{
+              serverUrl  = $url.Trim().TrimEnd('/')
+              githubRepo = $env:GITHUB_REPOSITORY
+            } | ConvertTo-Json
+            Set-Content -Path desktop/config.json -Value $cfg -Encoding utf8
+            Write-Host "desktop/config.json configurado para $($url.Trim())"
+          } else {
+            Write-Host "Usando configuração padrão (http://localhost:8080)."
+          }
+
+      - name: Garantir fonte Inter local com licença e hash verificado
+        shell: pwsh
+        run: |
+          $files = @(
+            'desktop/src/fonts/inter-latin-opsz-normal.woff2',
+            'desktop/src/fonts/inter-latin-ext-opsz-normal.woff2',
+            'desktop/src/fonts/Inter-OFL.txt'
+          )
+          $missing = $files | Where-Object { !(Test-Path $_) }
+          if ($missing.Count -gt 0) {
+            New-Item -ItemType Directory -Force -Path .fontsource, desktop/src/fonts | Out-Null
+            $tgz = (npm pack '@fontsource-variable/inter@5.3.0' --silent | Select-Object -Last 1).Trim()
+            if ($LASTEXITCODE -ne 0 -or !$tgz -or !(Test-Path $tgz)) { throw 'Pacote Inter não encontrado' }
+            tar -xzf $tgz -C .fontsource
+            Copy-Item .fontsource/package/files/inter-latin-opsz-normal.woff2 desktop/src/fonts/ -Force
+            Copy-Item .fontsource/package/files/inter-latin-ext-opsz-normal.woff2 desktop/src/fonts/ -Force
+            Copy-Item .fontsource/package/LICENSE desktop/src/fonts/Inter-OFL.txt -Force
+          }
+          $expected = @{
+            'desktop/src/fonts/inter-latin-opsz-normal.woff2' = '2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa'
+            'desktop/src/fonts/inter-latin-ext-opsz-normal.woff2' = '5e6d4fe9d9f4bff8b2a2469d25ab19576bb85331e22c6ed51398e16f95d56a9c'
+          }
+          foreach ($f in $expected.Keys) {
+            $actual = (Get-FileHash $f -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expected[$f]) { throw ('Fonte não corresponde ao hash esperado: ' + $f) }
+          }
+
+      - name: Validar sintaxe JavaScript
+        shell: pwsh
+        run: |
+          node --check desktop/src/config.js
+          node --check desktop/src/renderer.js
+          node --check desktop/src/main.js
+          node --check desktop/src/preload.js
+          node --check desktop/src/splash.js
+          node --check desktop/src/splash-preload.js
+          node --check desktop/src/updates.js
+
+      - name: Testar servidor
+        shell: pwsh
+        working-directory: server
+        run: |
+          npm ci
+          npm test
+
+      - name: Instalar e testar desktop
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          npm ci
+          npm test
+
+      - name: Habilitar compilador nativo Windows (MSVC)
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compilar módulos nativos C++17 (WASAPI Audio + WindowProbe)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path desktop/native/bin | Out-Null
+          cl /nologo /std:c++17 /EHsc /O2 /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0A00 /Fe:desktop/native/bin/NexoAudioCapture.exe desktop/native/NexoAudioCapture.cpp ole32.lib uuid.lib mmdevapi.lib user32.lib
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar NexoAudioCapture.exe' }
+          cl /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0A00 /Fe:desktop/native/bin/NexoWindowProbe.exe desktop/native/NexoWindowProbe.cpp user32.lib
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar NexoWindowProbe.exe' }
+
+      - name: Gerar instalador NSIS
+        shell: pwsh
+        working-directory: desktop
+        run: npm run dist:win -- --publish never
+
+      - name: Anexar artefato do instalador ao workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexo-screen-windows-installer
+          path: desktop/release/*.exe
+
+      - name: Publicar em GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_release == true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $installer = Get-ChildItem 'desktop/release/*.exe' -File | Where-Object { $_.Name -notlike '*uninstaller*' } | Select-Object -First 1
+          if (-not $installer) { throw 'Instalador NSIS não encontrado.' }
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "${{ inputs.release_tag }}" }
+          if (-not $tag) {
+            $ver = (Get-Content desktop/package.json | ConvertFrom-Json).version
+            $tag = "v$ver"
+          }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $installer.FullName --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create $tag $installer.FullName --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Nexo Screen $tag" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar release.' }

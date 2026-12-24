@@ -1,0 +1,67 @@
+{
+  "name": "nexo-screen-desktop",
+  "productName": "Nexo Screen",
+  "version": "1.0.0",
+  "description": "Compartilhe sua tela e o áudio do PC com amigos — edição open-source self-hosted",
+  "main": "src/main.js",
+  "author": "Nexo Screen Contributors",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test *.test.cjs",
+    "dist:win": "electron-builder --win nsis --x64",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.12",
+    "jsdom": "^27.0.1"
+  },
+  "build": {
+    "appId": "br.nexoscreen.desktop",
+    "productName": "Nexo Screen",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "config*.json",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "native/bin/",
+        "to": "native/",
+        "filter": [
+          "NexoAudioCapture.exe",
+          "NexoWindowProbe.exe"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "icon": "assets/nexo.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "installerIcon": "assets/nexo.ico",
+      "uninstallerIcon": "assets/nexo.ico",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
+      "include": "build/installer.nsh",
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

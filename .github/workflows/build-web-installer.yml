@@ -1,0 +1,64 @@
+name: Nexo Screen — Compilar Instalador Online (NexoScreenSetup.exe)
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_host:
+        description: 'Domínio HTTPS do seu servidor (ex.: nexo.seudominio.com)'
+        required: true
+      publish_release:
+        description: 'Publicar na release web-installer?'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-web-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Habilitar compilador nativo Windows (MSVC)
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compilar NexoScreenSetup.exe (C++17 nativo)
+        shell: pwsh
+        run: |
+          $apiHost = "${{ inputs.server_host }}".Trim() -replace '^https?://', '' -replace '/.*$', ''
+          if (-not $apiHost) { throw 'Informe server_host (ex.: nexo.seudominio.com).' }
+          New-Item -ItemType Directory -Force -Path installer-web/dist | Out-Null
+          rc /nologo /c65001 /fo installer-web/dist/NexoScreenSetup.res installer-web/NexoScreenSetup.rc
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar recurso .rc' }
+          cl /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /W3 /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN `
+            "/DNEXO_API_HOST=L\`"$apiHost\`"" `
+            /Fe:installer-web/dist/NexoScreenSetup.exe `
+            installer-web/NexoScreenSetup.cpp `
+            installer-web/dist/NexoScreenSetup.res `
+            /link /SUBSYSTEM:WINDOWS winhttp.lib bcrypt.lib dwmapi.lib shell32.lib gdi32.lib user32.lib
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar NexoScreenSetup.exe' }
+          Get-FileHash installer-web/dist/NexoScreenSetup.exe -Algorithm SHA256
+
+      - name: Anexar artefato do instalador online
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexo-screen-web-installer
+          path: installer-web/dist/NexoScreenSetup.exe
+
+      - name: Publicar na release web-installer
+        if: inputs.publish_release == true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = 'installer-web/dist/NexoScreenSetup.exe'
+          $tag = 'web-installer'
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $exe --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create $tag $exe --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title 'Nexo Screen — Instalador Online (Web Setup)' --notes 'Instalador online nativo (~250 KB) que baixa a última versão do seu servidor Nexo Screen com verificação SHA-256.'
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar NexoScreenSetup.exe' }

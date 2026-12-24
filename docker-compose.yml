@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nexo
+      POSTGRES_PASSWORD: nexo_dev_password
+      POSTGRES_DB: nexo_screen
+    ports:
+      - "5432:5432"
+    volumes:
+      - nexo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexo -d nexo_screen"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      HOST: 0.0.0.0
+      DATABASE_URL: postgres://nexo:nexo_dev_password@postgres:5432/nexo_screen
+      PGSSLMODE: disable
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-troque-por-uma-senha-forte}
+      NEXO_REQUIRE_LOGIN: ${NEXO_REQUIRE_LOGIN:-1}
+      NEXO_DIAGNOSTICS: ${NEXO_DIAGNOSTICS:-1}
+      ICE_SERVERS_JSON: ${ICE_SERVERS_JSON:-}
+      GITHUB_RELEASES_REPO: ${GITHUB_RELEASES_REPO:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+
+volumes:
+  nexo_pgdata:

@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="color-scheme" content="dark" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src https: wss: http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; object-src 'none'; frame-src 'none'; base-uri 'none'" />
+<title>Nexo Screen</title>
+<link rel="stylesheet" href="./soft-dark.css" />
+<link rel="stylesheet" href="./auth-v5.css" />
+<link rel="stylesheet" href="./graphite.css" />
+<link rel="stylesheet" href="./refine.css" />
+<link rel="stylesheet" href="./shell.css" />
+<link rel="stylesheet" href="./modals.css" />
+<script src="./diagnostics.js" defer></script>
+<script src="./renderer.js" defer></script>
+</head><body>
+<header class="native-titlebar" id="native-titlebar">
+  <div class="titlebar-brand"><span class="brand-logo">N</span><span>Nexo Screen</span></div>
+  <button id="room-code-pill" type="button" class="room-code-pill hidden" title="Abrir convite e copiar código da sala" aria-label="Abrir convite e copiar código da sala"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><strong id="room-code">0000</strong><svg class="ico ico-quiet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+  <div class="titlebar-actions">
+    <div class="share-menu-wrap">
+      <button id="titlebar-share" type="button" class="icon-button share-trigger hidden" title="Opções de transmissão" aria-label="Opções de transmissão" aria-expanded="false"><span id="share-icon">▣</span><span id="share-label" class="hidden">Ao vivo</span></button>
+    </div>
+    <button id="open-settings" class="icon-button" type="button" title="Configurações" aria-label="Configurações"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg></button>
+    <button id="account-profile" class="account-profile-btn hidden" type="button" title="Meu perfil">@perfil</button>
+  </div>
+  <div class="window-actions"><button id="window-minimize" class="window-action" type="button" title="Minimizar">−</button><button id="window-maximize" class="window-action" type="button" title="Maximizar ou restaurar">□</button><button id="window-close" class="window-action close-window" type="button" title="Fechar ou minimizar para bandeja">×</button></div>
+</header>
+
+<div id="server-announcement-bar" class="server-announcement-bar hidden" role="status" aria-live="polite">
+  <div class="server-announcement-copy">
+    <strong id="server-announcement-title"></strong>
+    <span id="server-announcement-message"></span>
+  </div>
+  <button id="server-announcement-close" class="server-announcement-close" type="button" aria-label="Fechar aviso">×</button>
+</div>
+
+<main class="app-main">
+  <section id="view-auth" class="view auth-view hidden">
+    <div class="auth-card">
+      <div class="home-logo" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"/><path d="M8 21h8M12 17v4"/><path d="m17 8 5-5M17 3h5v5"/></svg></div>
+      <h1 id="auth-heading">Bem-vindo ao Nexo.</h1>
+      <p id="auth-description">Entre com seu usuário ou e-mail para continuar.</p>
+      <div id="auth-tabs" class="auth-tabs" role="group" aria-label="Acesso à conta">
+        <button id="auth-login-tab" type="button" class="btn primary">Entrar</button>
+        <button id="auth-register-tab" type="button" class="btn secondary">Criar conta</button>
+      </div>
+      <form id="auth-login-form" class="auth-form">
+        <label for="auth-identifier">Usuário ou e-mail</label><input id="auth-identifier" autocomplete="username" required />
+        <label for="auth-password">Senha</label><div class="password-field"><input id="auth-password" type="password" autocomplete="current-password" required /><button type="button" class="password-toggle" data-password-target="auth-password" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+        <button id="auth-login-submit" type="submit" class="btn primary">Entrar no Nexo Screen</button>
+        <button id="auth-recover-tab" type="button" class="text-button">Esqueci minha senha</button>
+      </form>
+      <form id="auth-register-form" class="auth-form hidden">
+        <label for="auth-reg-username">Nome de usuário (@)</label><input id="auth-reg-username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]+" autocomplete="username" required />
+        <label for="auth-reg-display">Nome de exibição</label><input id="auth-reg-display" minlength="2" maxlength="40" required />
+        <label for="auth-reg-email">E-mail</label><input id="auth-reg-email" type="email" maxlength="254" autocomplete="email" required />
+        <label for="auth-reg-password">Senha (mínimo 8 caracteres)</label><div class="password-field"><input id="auth-reg-password" type="password" autocomplete="new-password" minlength="8" required /><button type="button" class="password-toggle" data-password-target="auth-reg-password" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+        <label for="auth-reg-question">Pergunta de segurança</label>
+        <select id="auth-reg-question" required><option value="favorite_ranger">Qual seu Power Ranger favorito?</option><option value="first_videogame">Qual foi seu primeiro videogame?</option><option value="childhood_hero">Qual era seu herói favorito de infância?</option><option value="favorite_cartoon">Qual seu desenho favorito?</option><option value="favorite_character">Qual seu personagem favorito?</option></select>
+        <label for="auth-reg-answer">Resposta da pergunta</label><input id="auth-reg-answer" maxlength="100" required autocomplete="off" />
+        <p class="auth-hint">Para recuperar a senha, será necessário informar a resposta e um código secreto que você receberá ao criar a conta.</p>
+        <button id="auth-register-submit" type="submit" class="btn primary">Criar minha conta</button>
+      </form>
+      <div id="auth-connection-wait" class="auth-connection-wait hidden" role="status" aria-live="polite">
+        <span class="auth-connection-indicator" aria-hidden="true"></span>
+        <strong>Aguardando conexão com o servidor</strong>
+        <p>Seu login continua salvo neste computador. O Nexo tentará conectar novamente automaticamente.</p>
+        <button id="auth-connection-retry" type="button" class="btn secondary">Tentar novamente</button>
+        <button id="auth-connection-switch" type="button" class="text-button">Entrar com outra conta</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-home" class="view home-view">
+    <div class="desktop-shell">
+      <aside class="app-sidebar" aria-label="Navegação principal">
+        <div class="sidebar-top">
+          <button id="spaces-create-toggle" class="btn primary sidebar-create-btn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Nova sala</span></button>
+          <div id="home-actions" class="sidebar-quick-actions" aria-label="Acesso rápido">
+            <button id="home-create" class="sidebar-quick-tile" type="button" title="Criar sala rápida temporária"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Rápida</span></button>
+            <button id="home-join" class="sidebar-quick-tile" type="button" title="Entrar com código de 4 dígitos"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span>Código</span></button>
+            <button id="spaces-join-toggle" class="sidebar-quick-tile" type="button" title="Entrar com convite permanente"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Convite</span></button>
+          </div>
+          <button id="nav-all-spaces" class="sidebar-nav-item is-active" type="button" title="Todas as salas"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Todas as salas</span><span id="sidebar-spaces-count" class="sidebar-count">0</span></button>
+        </div>
+        <div class="sidebar-scroll">
+          <div class="sidebar-section-label">Suas salas</div>
+          <div id="sidebar-spaces-list" class="sidebar-spaces-list" aria-label="Lista rápida de salas"></div>
+        </div>
+        <div class="sidebar-update-slot">
+          <button id="sidebar-update-pill" class="sidebar-update-pill hidden" type="button" title="Clique para reiniciar e instalar a nova versão">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span id="sidebar-update-pill-text">Atualização pronta</span>
+          </button>
+        </div>
+        <div class="sidebar-bottom-dock">
+          <div id="home-active-call" class="sidebar-active-call hidden" role="region" aria-label="Sala conectada">
+            <button id="active-call-return" class="active-call-info" type="button" title="Voltar para a sala">
+              <span class="active-call-signal" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span>
+              <span class="active-call-text">
+                <span id="active-call-status" class="active-call-status">Na sala</span>
+                <strong id="active-call-name">Sala</strong>
+              </span>
+            </button>
+            <div class="active-call-actions">
+              <button id="active-call-pause" class="icon-button hidden" type="button" title="Pausar transmissão" aria-label="Pausar transmissão" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+              <button id="active-call-leave" class="icon-button active-call-leave" type="button" title="Desconectar da sala" aria-label="Desconectar da sala"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+            </div>
+          </div>
+          <div class="sidebar-user-dock">
+            <button id="sidebar-profile-trigger" class="sidebar-user-card" type="button" title="Abrir meu perfil">
+              <span class="sidebar-user-avatar-wrap" aria-hidden="true">
+                <span id="sidebar-user-avatar" class="sidebar-user-avatar is-initial" data-initial="N"></span>
+                <span id="sidebar-user-dot" class="member-presence-dot is-online sidebar-user-dot"></span>
+              </span>
+              <span class="sidebar-user-meta">
+                <strong id="sidebar-user-name">Conta</strong>
+                <span id="status-text" class="sidebar-status-line">Online</span>
+              </span>
+            </button>
+            <div class="sidebar-dock-actions">
+              <button id="sidebar-open-settings" class="icon-button" type="button" title="Configurações" aria-label="Configurações"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="home-main" aria-label="Área principal de salas">
+        <header class="workspace-topbar">
+          <div class="workspace-topbar-left">
+            <button id="toggle-left-sidebar" class="icon-button workspace-pane-toggle" type="button" title="Recolher ou expandir barra lateral" aria-label="Recolher ou expandir barra lateral" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></button>
+            <h1 id="workspace-title">Salas</h1>
+            <div class="workspace-tabs" role="tablist" aria-label="Visualização das salas">
+              <button id="tab-all-spaces" class="workspace-tab is-active" type="button" role="tab" aria-selected="true">Todas</button>
+              <button id="tab-online-spaces" class="workspace-tab" type="button" role="tab" aria-selected="false">Online</button>
+              <button id="tab-selected-space" class="workspace-tab hidden" type="button" role="tab" aria-selected="false">Detalhes</button>
+            </div>
+          </div>
+          <div class="workspace-topbar-right">
+            <div class="workspace-search-wrap">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="spaces-search" type="search" placeholder="Buscar salas..." aria-label="Buscar salas" />
+            </div>
+            <div id="notifications-bell-wrap" class="notifications-bell-wrap">
+              <button id="nav-notifications" class="icon-button notifications-bell-btn" type="button" title="Notificações" aria-label="Notificações" aria-expanded="false" aria-controls="notifications-pane">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                <span id="notifications-badge" class="bell-badge hidden">0</span>
+              </button>
+              <section id="notifications-pane" class="notifications-popover hidden" role="dialog" aria-label="Notificações e convites">
+                <div class="notifications-head">
+                  <h2>Notificações</h2>
+                  <button id="notifications-refresh" class="btn subtle" type="button">Atualizar</button>
+                </div>
+                <div id="notifications-list" class="notifications-list" aria-live="polite"></div>
+              </section>
+            </div>
+            <button id="toggle-right-panel" class="icon-button workspace-pane-toggle" type="button" title="Recolher ou expandir Ativo agora" aria-label="Recolher ou expandir Ativo agora" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg></button>
+          </div>
+        </header>
+
+        <div class="workspace-body">
+          <section id="space-detail-pane" class="space-detail-pane hidden" aria-labelledby="detail-space-name">
+            <div class="space-detail-hero">
+              <div class="space-detail-identity">
+                <span id="detail-space-symbol" class="space-detail-symbol" aria-hidden="true">S</span>
+                <div class="space-detail-copy">
+                  <div class="space-detail-title-row">
+                    <h2 id="detail-space-name">Sala</h2>
+                  </div>
+                  <div class="space-detail-meta-row">
+                    <p id="detail-space-desc">Sala permanente do Nexo Screen.</p>
+                    <span id="detail-space-role" class="space-detail-role">Membro</span>
+                    <span id="detail-space-presence" class="space-presence-pill hidden">0 online</span>
+                  </div>
+                </div>
+              </div>
+              <div class="space-detail-actions">
+                <button id="detail-space-invite" class="space-detail-ghost-btn hidden" type="button" title="Convidar amigos para esta sala"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg><span>Convidar</span></button>
+                <button id="detail-space-manage" class="space-detail-ghost-btn" type="button" title="Gerenciar sala permanente"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Gerenciar</span></button>
+                <button id="detail-space-enter" class="btn primary space-detail-enter-btn" type="button"><span>Entrar na sala</span></button>
+              </div>
+            </div>
+            <div class="space-detail-members-panel">
+              <div class="space-detail-members-head">
+                <div>
+                  <h3>Membros</h3>
+                  <span id="detail-members-count">Carregando...</span>
+                </div>
+                <button id="detail-members-refresh" class="btn subtle" type="button">Atualizar</button>
+              </div>
+              <div id="detail-members-list" class="space-detail-members-grid" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section id="spaces-area" class="spaces-area" aria-label="Lista de salas">
+            <div id="spaces-list" class="spaces-list" aria-live="polite">Carregando salas...</div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="home-activity" aria-label="Atividade recente">
+        <header class="activity-topbar">
+          <h2>Ativo agora</h2>
+          <span id="activity-live-count" class="activity-count">0</span>
+        </header>
+        <div class="activity-body">
+          <div id="activity-live-list" class="activity-live-list" aria-live="polite"></div>
+          <section id="home-featured" class="home-featured" aria-labelledby="featured-space-name">
+            <div class="featured-main">
+              <span id="featured-space-eyebrow" class="home-eyebrow">Continue de onde parou</span>
+              <div class="featured-copy"><h2 id="featured-space-name">Nenhuma sala</h2><p id="featured-space-description">Crie ou entre em uma sala permanente.</p></div>
+              <span id="featured-space-status">Aguardando salas</span>
+            </div>
+            <button id="featured-space-enter" class="btn primary" type="button" disabled><span>Entrar na sala</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-room" class="view room-view hidden">
+    <aside id="room-rail" class="room-rail" aria-label="Atalho de salas">
+      <button id="room-rail-home" class="rail-btn rail-home" type="button" title="Ir para Salas (mantém você na chamada)" aria-label="Ir para Salas sem desconectar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg></button>
+      <span class="rail-divider" aria-hidden="true"></span>
+      <div id="room-rail-spaces" class="rail-spaces" aria-label="Suas salas"></div>
+      <div class="rail-bottom">
+        <button id="room-rail-create" class="rail-btn" type="button" title="Criar nova sala permanente" aria-label="Criar nova sala permanente"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="room-rail-settings" class="rail-btn" type="button" title="Configurações" aria-label="Configurações"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg></button>
+      </div>
+    </aside>
+    <div class="room-shell">
+      <header class="room-heading"><div class="room-heading-meta"><h1 id="active-room-name">Sala</h1><span class="room-heading-sep" aria-hidden="true">·</span><p id="active-room-description">Conectado</p></div><div class="room-heading-right"><div class="room-heading-actions"><button id="titlebar-space-invite" type="button" class="room-header-btn hidden" title="Convidar amigos" aria-label="Convidar amigos para esta sala"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></button><button id="titlebar-space-manage" type="button" class="room-header-btn hidden" title="Gerenciar sala" aria-label="Gerenciar sala permanente"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button></div><div class="room-heading-status" title="Participantes conectados na sala"><svg class="ico room-count-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span id="room-count">0/10</span></div></div></header>
+      <div class="room-content"><div class="screen" id="screen-container"><video id="video" autoplay playsinline muted></video>
+        <div id="video-grid" class="video-grid hidden" aria-label="Grade de transmissões"></div>
+        <div id="screen-placeholder" class="screen-placeholder"><div class="placeholder-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"/><path d="M8 21h8M12 17v4"/><path d="m17 8 5-5M17 3h5v5"/></svg></div><h2 id="screen-message">Nenhuma transmissão ativa</h2><p id="screen-description">Compartilhe sua tela ou aguarde um participante iniciar.</p><div class="placeholder-actions"><button id="share-empty" class="btn primary" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"/><path d="M8 21h8M12 17v4"/><path d="m17 8 5-5M17 3h5v5"/></svg><span>Compartilhar tela</span></button><button id="share-last-empty" class="btn secondary hidden" type="button">Repetir última tela</button></div></div>
+        <div id="self-preview-hidden" class="self-preview-hidden hidden" aria-live="polite"><div class="self-preview-badge"><span class="self-preview-dot" aria-hidden="true"></span><span>Ao vivo</span></div><h2>Você está transmitindo sua tela</h2><p>A prévia foi ocultada para evitar o efeito espelho infinito e economizar desempenho.</p><button id="show-self-preview-btn" class="btn secondary" type="button">Mostrar prévia</button></div>
+        <div id="screen-corner" class="screen-chip screen-corner hidden"></div>
+        <button id="hide-self-preview-btn" class="hide-self-preview-btn hidden" type="button" title="Ocultar sua prévia (evita efeito espelho infinito)">Ocultar prévia</button>
+        <div id="screen-stats" class="screen-chip screen-stats hidden" aria-live="off"></div>
+        <button id="self-paused-banner" class="self-paused-banner hidden" type="button" title="Clique para retomar sua transmissão">Sua transmissão está pausada · Clique para retomar</button>
+        <button id="video-stall-banner" class="video-stall-banner hidden" type="button" title="Reconectar vídeo desta transmissão">Vídeo sem quadros · Reconectar</button>
+        <div id="fullscreen-stream-list" class="fullscreen-stream-list hidden" aria-label="Outras transmissões"></div>
+        <div class="player-controls" id="player-controls"><div id="player-audio" class="player-audio hidden"><button id="mute-btn" class="player-icon volume-toggle" type="button" aria-label="Silenciar transmissão" aria-pressed="false" title="Volume · Clique para silenciar (M) ou passe o mouse para ajustar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-wave sound-wave-low" d="M15 9a4 4 0 0 1 0 6"/><path class="sound-wave sound-wave-high" d="M18 6a8 8 0 0 1 0 12"/><path class="sound-cross" d="m16 9 5 6m0-6-5 6"/></svg></button><div id="player-volume-popover" class="player-volume-popover" role="group" aria-label="Controle de volume"><div class="player-volume-card"><span id="volume-value">80%</span><div class="player-volume-track-wrap"><input id="volume-input" type="range" min="0" max="200" value="80" title="Volume da transmissão (0% a 200% — acima de 100% amplifica o som)" aria-label="Volume da transmissão (0% a 200%)"/></div></div></div></div>
+          <button id="room-share-action" type="button" class="player-icon dock-share" aria-label="Compartilhar tela" title="Compartilhar tela"><svg class="ico ico-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"/><path d="M8 21h8M12 17v4"/><path d="m17 8 5-5M17 3h5v5"/></svg><svg class="ico ico-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></button><button id="pause-share-btn" type="button" class="player-icon hidden" title="Pausar transmissão" aria-label="Pausar transmissão" aria-pressed="false"><svg class="ico ico-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="ico ico-resume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 4 20 12 6 20 6 4"/></svg></button><button id="layout-mode-btn" type="button" class="player-icon hidden" title="Modo grade (G)" aria-label="Alternar entre Foco e Grade" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button><button id="reconnect-video-btn" type="button" class="player-icon hidden" title="Reconectar vídeo (R)" aria-label="Reconectar vídeo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="all-audio-btn" type="button" class="player-pill hidden" title="Alternar áudio de todas as transmissões" aria-pressed="false">♫ Só principal</button><button id="room-people-toggle" type="button" class="player-icon" title="Mostrar ou ocultar participantes (P)" aria-label="Mostrar ou ocultar participantes" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></button><button id="stats-toggle-btn" type="button" class="player-icon" title="Estatísticas da transmissão (I)" aria-label="Mostrar ou ocultar estatísticas da transmissão" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></button><button id="pip-btn" class="player-icon hidden" type="button" title="Janela flutuante (Picture-in-Picture do Windows)" aria-label="Abrir em janela flutuante do Windows"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1.2"/></svg></button><button id="fullscreen-btn" class="player-icon fullscreen-toggle" type="button" title="Tela cheia (F)" aria-label="Tela cheia"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button id="room-settings-action" class="player-icon" type="button" title="Configurações" aria-label="Configurações"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg></button><span class="dock-divider" aria-hidden="true"></span><button id="leave-btn" class="player-icon leave-button" type="button" title="Sair da sala" aria-label="Sair da sala"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+        </div>
+      </div>
+      <aside class="room-aside"><div class="room-aside-heading">Telas disponíveis</div><div id="stream-list" class="stream-list hidden" aria-label="Transmissões disponíveis"></div><div id="streams-empty" class="streams-empty">As outras transmissões aparecerão aqui.</div><div class="room-aside-people"><div class="room-aside-heading">Participantes</div><div id="participant-list" class="participants-inline" aria-label="Participantes da sala"></div></div><div class="room-aside-connection"><span id="connection-info">Conectando...</span></div></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mini-Player flutuante (aparece ao sair da tela de transmissão para a Home) -->
+  <aside id="mini-player" class="mini-player hidden" aria-label="Miniatura da transmissão ao vivo">
+    <video id="mini-player-video" class="mini-player-video" autoplay playsinline muted></video>
+    <div class="mini-player-top">
+      <div class="mini-player-badge">
+        <span class="mini-player-dot" aria-hidden="true"></span>
+        <span id="mini-player-title">Ao vivo</span>
+      </div>
+      <div class="mini-player-top-actions">
+        <button id="mini-player-pip" class="mini-player-btn" type="button" title="Destacar em janela do Windows (PiP)" aria-label="Destacar em janela do Windows"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1.2"/></svg></button>
+        <button id="mini-player-close" class="mini-player-btn" type="button" title="Ocultar miniatura (mantém na sala)" aria-label="Ocultar miniatura"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    <div class="mini-player-bottom">
+      <span id="mini-player-room" class="mini-player-room">Sala</span>
+      <div class="mini-player-controls">
+        <button id="mini-player-mute" class="mini-player-btn" type="button" title="Silenciar ou ativar som" aria-label="Silenciar transmissão" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="sound-cross" d="m16 9 5 6m0-6-5 6"/></svg></button>
+        <button id="mini-player-expand" class="mini-player-btn is-primary" type="button" title="Voltar para a sala" aria-label="Voltar para a sala"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Modal 1: Criar sala permanente (Horizontal 2 colunas) -->
+<div id="modal-space-create" class="nx-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-space-create-title">
+  <div class="nx-modal nx-modal--wide">
+    <button type="button" class="studio-close-btn" data-modal-close="modal-space-create" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <form id="spaces-create-form" class="home-fields nx-modal-form space-studio-form hidden">
+      <div class="space-studio-grid">
+        <div class="space-studio-left">
+          <div class="space-studio-head">
+            <h2 id="modal-space-create-title">Criar sala</h2>
+            <p>Sala permanente para o grupo entrar sempre que quiser.</p>
+          </div>
+          <div class="space-manage-avatar-row avatar-minimal-row">
+            <label for="spaces-create-avatar-file" class="avatar-picker-trigger" title="Escolher foto da sala">
+              <span id="spaces-create-avatar-preview" class="space-manage-avatar-preview" aria-hidden="true">S</span>
+              <span class="avatar-picker-overlay" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span>
+            </label>
+            <div class="profile-photo-controls">
+              <strong class="avatar-picker-title">Foto da sala</strong>
+              <div class="create-avatar-actions">
+                <input id="spaces-create-avatar-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" />
+                <label for="spaces-create-avatar-file" class="avatar-edit-link"><span>Escolher foto</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></label>
+                <button id="spaces-create-avatar-clear" class="avatar-clear-link hidden" type="button">Remover</button>
+              </div>
+              <small>PNG, JPG ou WEBP (opcional).</small>
+            </div>
+          </div>
+          <div class="nx-field">
+            <label for="spaces-name">Nome da sala</label>
+            <input id="spaces-name" maxlength="60" placeholder="Ex.: Squad de sexta" required />
+          </div>
+          <div class="nx-field">
+            <label for="spaces-description">Descrição (opcional)</label>
+            <input id="spaces-description" maxlength="300" placeholder="Ex.: Filmes, jogatina ou call" />
+          </div>
+        </div>
+
+        <div class="space-studio-right">
+          <div class="nx-field space-studio-invite-field">
+            <label for="spaces-create-invite-input">Convidar amigos agora (opcional)</label>
+            <div class="invite-direct-row">
+              <input id="spaces-create-invite-input" maxlength="60" autocomplete="off" placeholder="@usuario" />
+              <button id="spaces-create-invite-add" class="btn secondary space-invite-add-btn" type="button">Adicionar</button>
+            </div>
+            <div id="spaces-create-suggestions" class="contact-suggestions hidden" role="listbox" aria-label="Pessoas sugeridas"></div>
+            <div id="spaces-create-invite-chips" class="invite-chips hidden" aria-live="polite"></div>
+            <small>Os convidados recebem o convite direto em Notificações.</small>
+          </div>
+          <div class="space-studio-right-footer">
+            <div class="setting-row create-enter-row">
+              <div>
+                <strong>Entrar na sala ao criar</strong>
+                <small>Abre a sala imediatamente após salvar.</small>
+              </div>
+              <label class="switch"><input id="spaces-create-enter-now" type="checkbox" checked /><span></span></label>
+            </div>
+            <div class="nx-modal-footer space-studio-actions">
+              <button type="button" class="btn secondary" data-modal-close="modal-space-create">Cancelar</button>
+              <button id="spaces-create-submit" class="btn primary" type="submit">Criar sala</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 2: Entrar com convite permanente -->
+<div id="modal-space-join" class="nx-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-space-join-title">
+  <div class="nx-modal nx-modal--sm">
+    <div class="nx-modal-header">
+      <div class="nx-modal-title-group">
+        <span class="nx-modal-badge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+        <div>
+          <h2 id="modal-space-join-title">Entrar com convite</h2>
+          <p>Cole o código de convite permanente recebido de um amigo.</p>
+        </div>
+      </div>
+      <button type="button" class="nx-modal-close" data-modal-close="modal-space-join" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="spaces-join-form" class="home-fields nx-modal-form hidden">
+      <div class="nx-modal-body">
+        <div class="nx-field">
+          <label for="spaces-token">Código de convite permanente</label>
+          <input id="spaces-token" autocomplete="off" placeholder="Cole o convite aqui" required />
+        </div>
+      </div>
+      <div class="nx-modal-footer">
+        <button type="button" class="btn secondary" data-modal-close="modal-space-join">Cancelar</button>
+        <button class="btn primary" type="submit">Entrar na sala</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modais 3 e 4: Sala rápida e Entrar com código de 4 dígitos -->
+<div id="modal-quick-room" class="nx-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="home-fields-title">
+  <div class="nx-modal nx-modal--sm">
+    <div class="nx-modal-header">
+      <div class="nx-modal-title-group">
+        <span class="nx-modal-badge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+        <div>
+          <h2 id="home-fields-title">Entrar na sala</h2>
+          <p id="home-fields-subtitle">Escolha seu apelido para começar a conexão.</p>
+        </div>
+      </div>
+      <button type="button" class="nx-modal-close" data-modal-close="modal-quick-room" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="home-fields" class="home-fields nx-modal-form hidden">
+      <div class="nx-modal-body">
+        <div id="home-nickname-field" class="nx-field">
+          <label for="home-nickname">Seu apelido</label>
+          <input id="home-nickname" maxlength="32" autocomplete="nickname" placeholder="Como vamos te chamar?" required />
+        </div>
+        <div id="home-code-field" class="nx-field">
+          <label for="invite-code">Código da sala (4 dígitos)</label>
+          <input id="invite-code" class="nx-code-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" />
+        </div>
+      </div>
+      <div class="nx-modal-footer">
+        <button id="home-back" class="btn secondary" type="button">Cancelar</button>
+        <button id="home-submit" class="btn primary" type="submit">Continuar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 5: Configurações (layout 2 colunas estilo Studio) -->
+<div id="settings-overlay" class="settings-overlay hidden">
+  <button id="settings-shade" class="settings-shade" type="button" aria-label="Fechar configurações"></button>
+  <aside id="settings-drawer" class="settings-drawer" role="dialog" aria-modal="true" aria-label="Configurações">
+    <div class="drawer-header">
+      <h2>Configurações</h2>
+      <button id="close-settings" class="icon-button" type="button" aria-label="Fechar configurações"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <nav id="settings-tabs" class="settings-tabs" aria-label="Seções">
+      <button class="settings-tab selected" data-settings="general" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg><span>Geral</span></button>
+      <button class="settings-tab" data-settings="stream" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"/><path d="M8 21h8M12 17v4"/><path d="m17 8 5-5M17 3h5v5"/></svg><span>Transmissão</span></button>
+      <button class="settings-tab" data-settings="audio" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span>Áudio</span></button>
+      <button class="settings-tab" data-settings="appearance" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 1 0 0 20 2 2 0 0 0 2-2c0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5a2 2 0 0 1 2-2H18a4 4 0 0 0 4-4c0-5-4.5-9-10-9Z"/></svg><span>Aparência</span></button>
+      <button class="settings-tab" data-settings="updates" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span>Atualizações</span></button>
+    </nav>
+    <div class="drawer-body">
+      <section id="settings-general" class="settings-page">
+        <h3>Geral</h3>
+        <label for="settings-nickname">Seu apelido em salas rápidas</label>
+        <input id="settings-nickname" maxlength="32" placeholder="Como vamos te chamar?" />
+        <div class="settings-shortcut-card">
+          <div class="settings-shortcut-copy">
+            <strong>Meu perfil e conta</strong>
+            <small>Altere foto, nome de exibição, biografia ou encerre sua sessão.</small>
+          </div>
+          <button id="open-profile-from-settings" class="btn secondary" type="button">Abrir perfil</button>
+        </div>
+        <div class="setting-row"><div><strong>Iniciar com o Windows</strong><small>Abre discretamente na bandeja.</small></div><label class="switch"><input id="start-with-windows" type="checkbox"/><span></span></label></div>
+        <div class="setting-row"><div><strong>Fechar para a bandeja</strong><small>O X esconde o app sem desconectar.</small></div><label class="switch"><input id="close-to-tray" type="checkbox"/><span></span></label></div>
+        <div class="setting-row"><div><strong>Notificações do Windows</strong><small>Avisa na bandeja quando chegar convite ou alguém abrir live nas suas salas.</small></div><label class="switch"><input id="native-notifications" type="checkbox" checked/><span></span></label></div>
+        <div class="settings-note">Servidor configurado: <strong id="settings-server-host">localhost:8080</strong></div>
+        <div class="settings-shortcut-card">
+          <div class="settings-shortcut-copy">
+            <strong>Diagnóstico das conexões <span class="diagnostic-version">1.0.0</span></strong>
+            <small>Rotas ICE, estatísticas WebRTC, exportação JSON e envio opcional ao servidor.</small>
+          </div>
+          <button id="open-diagnostics" class="btn secondary" type="button">Abrir diagnóstico</button>
+        </div>
+      </section>
+      <section id="settings-stream" class="settings-page hidden">
+        <h3>Transmissão</h3>
+        <label for="quality">Resolução padrão</label>
+        <select id="quality"><option value="720-30">720p · 30 FPS</option><option value="720-60">720p · 60 FPS</option><option value="1080-30">1080p · 30 FPS</option><option value="1080-60">1080p · 60 FPS</option><option value="1440-30">1440p · 30 FPS</option><option value="1440-60">1440p · 60 FPS</option></select>
+        <label for="bitrate">Qualidade da conexão</label>
+        <select id="bitrate"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Ultra</option></select>
+        <label for="video-codec">Codec preferido</label>
+        <select id="video-codec"><option value="auto">Automático</option><option value="H264">H.264 (maior compatibilidade)</option><option value="VP9">VP9 (mais nitidez)</option><option value="AV1">AV1 (máxima eficiência)</option></select>
+        <p class="settings-note">Taxa de bits: ajustável durante a transmissão. Resolução, FPS e codec: na próxima captura ou reconexão.</p>
+        <div class="setting-row"><div><strong>Estatísticas no player</strong><small>Mostra resolução, FPS e latência no canto da tela (atalho I).</small></div><label class="switch"><input id="show-stream-stats" type="checkbox"/><span></span></label></div>
+        <div class="setting-row"><div><strong>Atalho global (Ctrl+Shift+F10)</strong><small>Em tela cheia compartilha só o jogo/app aberto; em modo janela compartilha o monitor inteiro (e encerra ao apertar de novo).</small></div><label class="switch"><input id="global-share-shortcut" type="checkbox" checked/><span></span></label></div>
+        <div class="setting-row"><div><strong>Aceleração de hardware</strong><small>Usa a placa de vídeo para decodificar e renderizar o vídeo. Desative se alguma transmissão ficar com tela preta (exige reiniciar).</small></div><label class="switch"><input id="hardware-acceleration" type="checkbox" checked/><span></span></label></div>
+        <div id="hardware-acceleration-restart" class="settings-restart-card hidden" role="status" aria-live="polite">
+          <div class="settings-shortcut-copy">
+            <strong>Reinício necessário</strong>
+            <small id="hardware-acceleration-restart-detail">Reinicie o Nexo Screen para aplicar a mudança de aceleração de hardware.</small>
+          </div>
+          <button id="relaunch-app-btn" class="btn primary" type="button">Reiniciar agora</button>
+        </div>
+        <div class="shortcuts-card">
+          <strong>Atalhos na sala</strong>
+          <div class="shortcuts-grid">
+            <span><kbd>F</kbd> Tela cheia</span>
+            <span><kbd>M</kbd> Silenciar som</span>
+            <span><kbd>P</kbd> Participantes</span>
+            <span><kbd>I</kbd> Estatísticas</span>
+            <span><kbd>G</kbd> Modo grade</span>
+            <span><kbd>R</kbd> Reconectar vídeo</span>
+          </div>
+        </div>
+      </section>
+      <section id="settings-audio" class="settings-page hidden">
+        <h3>Áudio</h3>
+        <div class="setting-row"><div><strong>Compartilhar som</strong><small>Áudio da janela ou som geral sem Discord.</small></div><label class="switch"><input id="capture-audio" type="checkbox"/><span></span></label></div>
+        <div class="setting-row"><div><strong>Ouvir todas</strong><small>Por padrão, só a transmissão principal tem som.</small></div><label class="switch"><input id="mix-all-audio" type="checkbox"/><span></span></label></div>
+        <div class="setting-row"><div><strong>Sons de notificação</strong><small>Avisos sutis ao entrar alguém, iniciar uma transmissão ou abrir sua própria tela.</small></div><label class="switch"><input id="notification-sounds" type="checkbox"/><span></span></label></div>
+        <p class="settings-note">Ao transmitir seu monitor, o áudio recebido é silenciado para evitar eco.</p>
+      </section>
+      <section id="settings-appearance" class="settings-page hidden">
+        <h3>Aparência</h3>
+        <p>O Nexo Graphite é o padrão. Você ainda pode escolher outros temas e cores de destaque.</p>
+        <h4 class="appearance-heading">Temas</h4>
+        <div id="theme-options" class="theme-options" role="group" aria-label="Tema da interface"></div>
+        <h4 class="appearance-heading">Cor secundária</h4>
+        <div id="palette-options" class="palette-options" role="group" aria-label="Cor de destaque"></div>
+      </section>
+      <section id="settings-updates" class="settings-page hidden">
+        <h3>Atualizações</h3>
+        <p>Atualização automática verificada via GitHub Releases e histórico de versões.</p>
+        <div class="current-version current-version-row"><span>Versão instalada <strong id="current-version">0.5.0-beta.33</strong></span><button id="app-version" type="button" class="footer-version-btn" title="Ver novidades e histórico de versões">v0.5.0-beta.33</button></div>
+        <div id="update-card" class="update-card">
+          <div class="update-card-copy">
+            <strong id="update-status-title">Verificando atualizações...</strong>
+            <small id="update-status-detail">Consultando releases oficiais no GitHub.</small>
+            <div id="update-progress" class="update-progress hidden" aria-live="off">
+              <div class="update-progress-track"><div id="update-progress-bar" class="update-progress-bar"></div></div>
+              <small id="update-progress-label">0%</small>
+            </div>
+          </div>
+          <div class="update-card-actions">
+            <button id="check-updates-btn" class="btn secondary" type="button">Verificar agora</button>
+            <button id="download-update-btn" class="btn primary hidden" type="button">Baixar e atualizar</button>
+            <button id="install-update-btn" class="btn primary hidden" type="button">Reiniciar e instalar</button>
+            <button id="open-update-btn" class="btn secondary hidden" type="button">Ver no GitHub</button>
+          </div>
+        </div>
+        <div class="setting-row"><div><strong>Baixar atualizações automaticamente</strong><small>Baixa novas versões em segundo plano com verificação SHA-256 e instala ao reiniciar.</small></div><label class="switch"><input id="auto-download-updates" type="checkbox" checked/><span></span></label></div>
+        <div id="release-notes" class="release-notes"></div>
+        <p class="settings-note">Quando uma atualização termina de baixar, você pode aplicar na hora clicando em “Reiniciar e instalar” ou deixar instalar ao fechar o app.</p>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<!-- Modal 6: Estúdio de Perfil (edição inline direto no cartão) -->
+<div id="modal-profile" class="nx-modal-backdrop nx-modal-backdrop--nested hidden" role="dialog" aria-modal="true" aria-labelledby="modal-profile-title">
+  <div class="nx-modal nx-modal--studio">
+    <button type="button" class="studio-close-btn" data-modal-close="modal-profile" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <input id="profile-avatar-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" />
+    <input id="profile-banner-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" />
+    <div class="profile-studio-layout">
+      <aside class="profile-studio-rail">
+        <div class="studio-rail-head">
+          <h2 id="modal-profile-title">Meu perfil</h2>
+          <p>Clique nos elementos do cartão para editar.</p>
+        </div>
+
+        <div class="studio-group">
+          <span class="studio-group-label">Foto e Banner</span>
+          <div class="studio-media-tiles">
+            <button id="studio-avatar-tile" type="button" class="studio-media-tile" title="Mudar foto de perfil">
+              <span id="studio-avatar-thumb" class="studio-thumb studio-thumb--avatar" aria-hidden="true">N</span>
+              <span>Avatar</span>
+            </button>
+            <button id="studio-banner-tile" type="button" class="studio-media-tile" title="Mudar imagem de banner">
+              <span id="studio-banner-thumb" class="studio-thumb studio-thumb--banner" aria-hidden="true"></span>
+              <span>Banner</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-group-head">
+            <span class="studio-group-label">Tema do perfil</span>
+            <button id="profile-bg-reset" type="button" class="studio-reset-link hidden" title="Voltar ao fundo escuro padrão">Padrão</button>
+          </div>
+          <div class="studio-theme-box">
+            <div id="profile-theme-preview" class="studio-theme-gradient">
+              <label class="studio-color-chip" title="Cor principal (topo do perfil)">
+                <input id="profile-bg-primary" type="color" value="#f3f4f6" aria-label="Cor principal do fundo do perfil" />
+                <span class="studio-color-chip-label">Topo</span>
+              </label>
+              <label class="studio-color-chip" title="Cor secundária (base do perfil)">
+                <input id="profile-bg-secondary" type="color" value="#cfd4dc" aria-label="Cor secundária do fundo do perfil" />
+                <span class="studio-color-chip-label">Base</span>
+              </label>
+            </div>
+            <div id="profile-theme-presets" class="studio-theme-presets" role="group" aria-label="Temas rápidos do perfil">
+              <button type="button" class="studio-theme-preset studio-theme-preset--default" data-bg-primary="" data-bg-secondary="" title="Padrão escuro" aria-label="Fundo padrão escuro"></button>
+              <button type="button" class="studio-theme-preset studio-theme-preset--white" data-bg-primary="#f5f6f8" data-bg-secondary="#d5d9e0" title="Branco e Cinza" aria-label="Branco e Cinza"></button>
+              <button type="button" class="studio-theme-preset studio-theme-preset--silver" data-bg-primary="#d4d8df" data-bg-secondary="#8e95a3" title="Prata" aria-label="Prata"></button>
+              <button type="button" class="studio-theme-preset studio-theme-preset--graphite" data-bg-primary="#2b2e36" data-bg-secondary="#14161a" title="Grafite" aria-label="Grafite"></button>
+              <button type="button" class="studio-theme-preset studio-theme-preset--violet" data-bg-primary="#3c2368" data-bg-secondary="#161124" title="Roxo Noite" aria-label="Roxo Noite"></button>
+              <button type="button" class="studio-theme-preset studio-theme-preset--ocean" data-bg-primary="#193866" data-bg-secondary="#0d1729" title="Azul Noite" aria-label="Azul Noite"></button>
+              <button type="button" class="studio-theme-preset studio-theme-preset--wine" data-bg-primary="#5a1c31" data-bg-secondary="#1c0d14" title="Vinho" aria-label="Vinho"></button>
+              <button type="button" class="studio-theme-preset studio-theme-preset--forest" data-bg-primary="#144433" data-bg-secondary="#0b1d17" title="Verde Floresta" aria-label="Verde Floresta"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <span class="studio-group-label">Cor da faixa (sem banner)</span>
+          <div id="profile-color-swatches" class="profile-color-swatches" role="radiogroup" aria-label="Cor do banner do perfil">
+            <button type="button" class="profile-color-swatch profile-swatch-indigo" data-profile-color="#8093ff" aria-label="Índigo" title="Índigo"></button>
+            <button type="button" class="profile-color-swatch profile-swatch-violet" data-profile-color="#8b5cf6" aria-label="Violeta" title="Violeta"></button>
+            <button type="button" class="profile-color-swatch profile-swatch-emerald" data-profile-color="#2e8b57" aria-label="Esmeralda" title="Esmeralda"></button>
+            <button type="button" class="profile-color-swatch profile-swatch-rose" data-profile-color="#d94862" aria-label="Rubi" title="Rubi"></button>
+            <button type="button" class="profile-color-swatch profile-swatch-amber" data-profile-color="#d9822b" aria-label="Âmbar" title="Âmbar"></button>
+            <button type="button" class="profile-color-swatch profile-swatch-sky" data-profile-color="#2b8cbe" aria-label="Azul" title="Azul"></button>
+            <button type="button" class="profile-color-swatch profile-swatch-graphite" data-profile-color="#2b2f36" aria-label="Grafite" title="Grafite"></button>
+          </div>
+        </div>
+
+        <div class="studio-rail-footer">
+          <button id="account-logout" class="btn subtle studio-logout-btn" type="button">Sair da conta</button>
+        </div>
+      </aside>
+
+      <div id="profile-studio-stage" class="profile-studio-stage">
+        <div class="profile-studio-canvas">
+          <div id="profile-editor-preview" class="profile-card profile-card--editable profile-card--studio">
+            <div class="profile-card-banner-wrap">
+              <div id="profile-preview-banner" class="profile-card-banner profile-card-banner--lg"></div>
+              <button id="profile-banner-edit-trigger" type="button" class="profile-banner-pencil" title="Editar banner" aria-label="Editar banner" aria-haspopup="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+              <div id="profile-banner-menu" class="profile-float-menu profile-float-menu--banner hidden" role="menu" aria-label="Opções do banner">
+                <button id="profile-banner-change-opt" type="button" class="profile-float-menu-item" role="menuitem">Mudar banner</button>
+                <button id="profile-banner-clear" type="button" class="profile-float-menu-item is-danger hidden" role="menuitem">Remover banner</button>
+              </div>
+            </div>
+
+            <div class="profile-card-header">
+              <div class="profile-card-avatar-wrap profile-card-avatar-wrap--lg profile-card-avatar-wrap--editable">
+                <button id="profile-avatar-edit-trigger" type="button" class="profile-card-avatar-btn" title="Editar avatar" aria-label="Editar avatar" aria-haspopup="menu" aria-expanded="false">
+                  <span id="profile-avatar-preview" class="profile-card-avatar profile-card-avatar--lg">N</span>
+                  <span class="profile-avatar-hover-mask" aria-hidden="true"><span class="profile-avatar-pencil-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span></span>
+                </button>
+                <span class="member-presence-dot is-online profile-card-dot profile-card-dot--lg" aria-hidden="true"></span>
+                <div id="profile-avatar-menu" class="profile-float-menu profile-float-menu--avatar hidden" role="menu" aria-label="Opções do avatar">
+                  <button id="profile-avatar-change-opt" type="button" class="profile-float-menu-item" role="menuitem">Mudar avatar</button>
+                  <button id="profile-avatar-remove-opt" type="button" class="profile-float-menu-item is-danger hidden" role="menuitem">Remover avatar</button>
+                </div>
+              </div>
+
+              <div class="profile-inline-status-slot">
+                <button id="profile-preview-status-bubble" type="button" class="profile-status-bubble profile-status-bubble--interactive" title="Clique para editar sua frase de status">+ No que você está pensando?</button>
+                <input id="profile-custom-status" class="profile-inline-status-input hidden" maxlength="60" placeholder="No que você está pensando?" aria-label="Frase de status" />
+              </div>
+            </div>
+
+            <div class="profile-card-body">
+              <div class="profile-card-identity">
+                <div class="profile-inline-name-slot">
+                  <button id="profile-name-trigger" type="button" class="profile-inline-name-btn" title="Clique para editar seu nome de exibição">
+                    <strong id="profile-preview-name">Perfil</strong>
+                    <span class="profile-inline-pencil" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span>
+                  </button>
+                  <input id="profile-display-name" class="profile-inline-name-input hidden" maxlength="40" placeholder="Seu nome nas salas" aria-label="Nome de exibição" />
+                </div>
+                <div class="profile-card-sub-row">
+                  <span id="settings-username">@perfil</span>
+                  <span class="member-status-sep" aria-hidden="true">·</span>
+                  <span class="member-status-text is-online">Online</span>
+                </div>
+              </div>
+
+              <div id="profile-bio-box" class="profile-card-section profile-card-section--editable">
+                <div class="profile-card-section-head">
+                  <span class="profile-card-label">Sobre mim</span>
+                  <span id="profile-bio-count" class="profile-char-count hidden">0/180</span>
+                  <span class="profile-inline-pencil profile-bio-pencil" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span>
+                </div>
+                <button id="profile-bio-trigger" type="button" class="profile-inline-bio-btn" title="Clique para editar sua biografia">
+                  <p id="profile-preview-bio" class="profile-card-bio">Sem biografia ainda.</p>
+                </button>
+                <textarea id="profile-bio" class="profile-inline-bio-input hidden" rows="3" maxlength="180" placeholder="Conte um pouco sobre você..." aria-label="Biografia"></textarea>
+              </div>
+
+              <div class="profile-card-meta-row">
+                <span class="profile-card-label">Membro desde</span>
+                <span id="profile-preview-since">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="profile-studio-bar" class="profile-studio-bar" aria-live="polite" aria-hidden="true">
+          <span id="profile-dirty-label" class="profile-dirty-label">Não se esqueça de salvar suas alterações!</span>
+          <div class="profile-studio-bar-actions">
+            <button id="profile-discard" class="btn subtle studio-discard-btn" type="button">Redefinir</button>
+            <button id="profile-save" class="btn primary studio-save-btn" type="button">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 6b: Cartão de Perfil de Membro (estilo Discord) -->
+<div id="modal-user-profile" class="nx-modal-backdrop nx-modal-backdrop--nested hidden" role="dialog" aria-modal="true" aria-labelledby="user-profile-name">
+  <div class="nx-modal nx-modal--profile-card">
+    <button type="button" class="profile-card-close" data-modal-close="modal-user-profile" aria-label="Fechar perfil"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div id="user-profile-card" class="profile-card profile-card--full">
+      <div id="user-profile-banner" class="profile-card-banner profile-card-banner--lg"></div>
+      <div class="profile-card-header">
+        <div class="profile-card-avatar-wrap profile-card-avatar-wrap--lg">
+          <span id="user-profile-avatar" class="profile-card-avatar profile-card-avatar--lg">N</span>
+          <span id="user-profile-dot" class="member-presence-dot is-offline profile-card-dot profile-card-dot--lg" aria-hidden="true"></span>
+        </div>
+        <div id="user-profile-status-bubble" class="profile-status-bubble hidden"></div>
+      </div>
+      <div class="profile-card-body">
+        <div class="profile-card-identity">
+          <div class="profile-card-name-row">
+            <strong id="user-profile-name">Usuário</strong>
+            <span id="user-profile-role" class="space-member-role hidden">Membro</span>
+          </div>
+          <div class="profile-card-sub-row">
+            <span id="user-profile-handle">@usuario</span>
+            <span class="member-status-sep" aria-hidden="true">·</span>
+            <span id="user-profile-presence" class="member-status-text is-offline">Offline</span>
+          </div>
+        </div>
+        <div class="profile-card-section">
+          <span class="profile-card-label">Sobre mim</span>
+          <p id="user-profile-bio" class="profile-card-bio">Sem biografia ainda.</p>
+        </div>
+        <div class="profile-card-meta-grid">
+          <div class="profile-card-meta-row">
+            <span class="profile-card-label">Membro desde</span>
+            <span id="user-profile-since">—</span>
+          </div>
+          <div id="user-profile-shared-wrap" class="profile-card-meta-row hidden">
+            <span class="profile-card-label">Salas em comum</span>
+            <span id="user-profile-shared">0</span>
+          </div>
+        </div>
+        <div id="user-profile-actions" class="profile-card-actions hidden">
+          <button id="user-profile-edit-btn" class="btn secondary" type="button">Editar meu perfil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 7: Diagnóstico das conexões -->
+<div id="modal-diagnostics" class="nx-modal-backdrop nx-modal-backdrop--nested hidden" role="dialog" aria-modal="true" aria-labelledby="modal-diagnostics-title">
+  <div class="nx-modal nx-modal--lg">
+    <div class="nx-modal-header">
+      <div class="nx-modal-title-group">
+        <span class="nx-modal-badge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+        <div>
+          <h2 id="modal-diagnostics-title">Diagnóstico das conexões <span class="diagnostic-version">0.4.3</span></h2>
+          <p>Histórico local de negociação, rotas ICE, tentativas e estatísticas por transmissão. Sem IPs, dados da tela, tokens ou códigos.</p>
+        </div>
+      </div>
+      <button type="button" class="nx-modal-close" data-modal-close="modal-diagnostics" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="nx-modal-body">
+      <div id="network-diagnostics" class="network-diagnostics nx-diagnostics-body">
+        <div id="diagnostics-list" class="diagnostics-list" aria-live="polite">Entre em uma sala para consultar.</div>
+        <h4 class="diagnostic-heading">Eventos recentes</h4>
+        <div id="diagnostic-events" class="diagnostic-events" aria-live="off">Aguardando eventos...</div>
+        <div class="diagnostic-actions">
+          <button id="copy-diagnostics" class="btn secondary" type="button">Copiar resumo</button>
+          <button id="export-diagnostics" class="btn secondary" type="button">Exportar JSON</button>
+          <button id="send-diagnostics" class="btn secondary" type="button">Enviar à Discloud</button>
+          <button id="clear-diagnostics" class="btn subtle" type="button">Limpar histórico</button>
+        </div>
+        <p class="diagnostic-privacy">A Discloud registra automaticamente a sinalização. O relatório detalhado só é enviado quando você clicar em “Enviar à Discloud”.</p>
+      </div>
+    </div>
+    <div class="nx-modal-footer">
+      <button type="button" class="btn secondary" data-modal-close="modal-diagnostics">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 8: Novidades / Histórico de versões -->
+<div id="modal-changelog" class="nx-modal-backdrop nx-modal-backdrop--nested hidden" role="dialog" aria-modal="true" aria-labelledby="modal-changelog-title">
+  <div class="nx-modal nx-modal--lg">
+    <div class="nx-modal-header">
+      <div class="nx-modal-title-group">
+        <span class="nx-modal-badge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></span>
+        <div>
+          <h2 id="modal-changelog-title">Novidades do Nexo Screen</h2>
+          <p id="changelog-modal-version">Versão instalada 0.5.0-beta.43</p>
+        </div>
+      </div>
+      <button type="button" class="nx-modal-close" data-modal-close="modal-changelog" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="nx-modal-body">
+      <div id="changelog-update-banner" class="update-card has-update hidden">
+        <div class="update-card-copy">
+          <strong id="changelog-update-title">Nova versão disponível</strong>
+          <small id="changelog-update-detail">Uma nova versão oficial foi publicada no GitHub.</small>
+        </div>
+        <button id="changelog-open-update" class="btn primary" type="button">Baixar atualização</button>
+      </div>
+      <div id="changelog-modal-list" class="changelog-modal-list"></div>
+    </div>
+    <div class="nx-modal-footer nx-modal-footer--split">
+      <button id="changelog-open-whats-new" type="button" class="btn secondary">Ver destaques visuais</button>
+      <button type="button" class="btn secondary" data-modal-close="modal-changelog">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 8b: Novidades da atualização (exibição única pós-update) -->
+<div id="modal-whats-new" class="nx-modal-backdrop nx-modal-backdrop--nested hidden" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
+  <div class="nx-modal nx-modal--whats-new">
+    <div class="whats-new-topbar">
+      <div class="whats-new-topbar-left">
+        <span class="whats-new-pill">NOVIDADES</span>
+        <span id="whats-new-version-badge" class="whats-new-version">v0.5.0-beta.36</span>
+        <span id="whats-new-counter" class="whats-new-counter">1 / 4</span>
+      </div>
+      <button type="button" class="nx-modal-close" data-modal-close="modal-whats-new" aria-label="Fechar novidades"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="whats-new-stage">
+      <div id="whats-new-media" class="whats-new-media">
+        <img id="whats-new-image" class="whats-new-img" src="" alt="" />
+        <span id="whats-new-media-badge" class="whats-new-media-badge">GIF</span>
+      </div>
+    </div>
+    <div class="whats-new-body">
+      <span id="whats-new-tag" class="whats-new-tag">NOVO RECURSO</span>
+      <h2 id="whats-new-title">Novidades da atualização</h2>
+      <p id="whats-new-desc"></p>
+      <div id="whats-new-tip" class="whats-new-tip hidden"></div>
+    </div>
+    <div class="whats-new-footer">
+      <div id="whats-new-dots" class="whats-new-dots" role="tablist" aria-label="Slides de novidades"></div>
+      <div class="whats-new-actions">
+        <button id="whats-new-prev" type="button" class="btn secondary">Anterior</button>
+        <button id="whats-new-next" type="button" class="btn primary">Próximo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 9: Convite / Código da sala -->
+<div id="modal-invite" class="nx-modal-backdrop nx-modal-backdrop--nested hidden" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title">
+  <div class="nx-modal nx-modal--sm">
+    <div class="nx-modal-header">
+      <div class="nx-modal-title-group">
+        <span class="nx-modal-badge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></span>
+        <div>
+          <h2 id="invite-modal-title">Convite da sala</h2>
+          <p id="invite-modal-subtitle">Compartilhe apenas com quem vai participar.</p>
+        </div>
+      </div>
+      <button type="button" class="nx-modal-close" data-modal-close="modal-invite" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="nx-modal-body">
+      <div id="invite-direct-section" class="invite-direct-section hidden">
+        <form id="invite-direct-form" class="invite-direct-form">
+          <label for="invite-direct-username">Convidar direto pelo @usuário</label>
+          <div class="invite-direct-row">
+            <input id="invite-direct-username" maxlength="30" autocomplete="off" placeholder="@usuario" required />
+            <button id="invite-direct-submit" type="submit" class="btn primary">Enviar</button>
+          </div>
+          <div id="invite-direct-suggestions" class="contact-suggestions hidden" role="listbox" aria-label="Pessoas sugeridas"></div>
+          <p id="invite-direct-feedback" class="nx-modal-hint">O convite aparece na aba Notificações do jogador.</p>
+        </form>
+        <div class="invite-divider"><span>ou gere um código de convite</span></div>
+      </div>
+      <div id="invite-modal-box" class="nx-invite-box">
+        <code id="invite-modal-code" class="nx-invite-code-display">0000</code>
+        <span id="invite-modal-status" class="nx-invite-status">Pronto para copiar</span>
+      </div>
+      <p id="invite-modal-note" class="nx-modal-hint">O código expira quando a sala rápida for encerrada.</p>
+    </div>
+    <div class="nx-modal-footer">
+      <button type="button" class="btn secondary" data-modal-close="modal-invite">Fechar</button>
+      <button id="invite-modal-regenerate" type="button" class="btn secondary hidden">Gerar novo convite</button>
+      <button id="invite-modal-copy" type="button" class="btn primary">Copiar código</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 10: Opções de transmissão (#share-menu) -->
+<div id="share-menu" class="share-menu nx-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-menu-title">
+  <div class="nx-modal nx-modal--sm">
+    <div class="nx-modal-header">
+      <div class="nx-modal-title-group">
+        <span id="share-menu-badge" class="nx-modal-badge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"/><path d="M8 21h8M12 17v4"/><path d="m17 8 5-5M17 3h5v5"/></svg></span>
+        <div>
+          <h2 id="share-menu-title">Compartilhar tela</h2>
+          <p id="share-menu-subtitle">Ajuste qualidade, taxa de bits ou troque a janela exibida.</p>
+        </div>
+      </div>
+      <button type="button" class="nx-modal-close" data-modal-close="share-menu" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="nx-modal-body">
+      <button id="change-source-btn" class="menu-action" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"/><path d="M8 21h8M12 17v4"/><path d="m17 8 5-5M17 3h5v5"/></svg><span id="change-source-label">Selecionar tela ou janela</span></button>
+      <button id="share-last-source-btn" class="menu-action hidden" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="share-last-source-label">Repetir última tela</span></button>
+      <div class="share-options-grid">
+        <div class="nx-field">
+          <label for="quick-quality">Resolução e FPS</label>
+          <select id="quick-quality"><option value="720-30">720p · 30 FPS</option><option value="720-60">720p · 60 FPS</option><option value="1080-30">1080p · 30 FPS</option><option value="1080-60">1080p · 60 FPS</option><option value="1440-30">1440p · 30 FPS</option><option value="1440-60">1440p · 60 FPS</option></select>
+        </div>
+        <div class="nx-field">
+          <label for="quick-bitrate">Qualidade da conexão</label>
+          <select id="quick-bitrate"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Ultra</option></select>
+        </div>
+      </div>
+      <button id="pause-share-menu" class="menu-action hidden" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><span id="pause-share-menu-label">Pausar transmissão</span></button>
+      <button id="stop-share-menu" class="menu-action danger-text hidden" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Encerrar transmissão</span></button>
+    </div>
+    <div class="nx-modal-footer">
+      <button type="button" class="btn secondary" data-modal-close="share-menu">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 11: Código de recuperação (Backup Code — obrigatório) -->
+<div id="auth-backup-card" class="auth-backup-card nx-modal-backdrop nx-modal-backdrop--nested hidden" role="dialog" aria-modal="true" aria-labelledby="auth-backup-title" data-dismiss="locked">
+  <div class="nx-modal nx-modal--sm">
+    <div class="nx-modal-header">
+      <div class="nx-modal-title-group">
+        <span class="nx-modal-badge nx-modal-badge--warn" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>
+        <div>
+          <h2 id="auth-backup-title">Guarde seu código de recuperação</h2>
+          <p>Ele será mostrado apenas agora. Sem esse código e a resposta de segurança, não será possível recuperar a conta automaticamente.</p>
+        </div>
+      </div>
+    </div>
+    <div class="nx-modal-body">
+      <div class="nx-backup-code-box">
+        <code id="auth-backup-code"></code>
+      </div>
+    </div>
+    <div class="nx-modal-footer">
+      <button id="auth-copy-backup" type="button" class="btn secondary">Copiar código</button>
+      <button id="auth-backup-continue" type="button" class="btn primary">Já guardei meu código</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 12: Recuperar senha -->
+<div id="modal-auth-recovery" class="nx-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-auth-recovery-title">
+  <div class="nx-modal nx-modal--md">
+    <div class="nx-modal-header">
+      <div class="nx-modal-title-group">
+        <span class="nx-modal-badge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <div>
+          <h2 id="modal-auth-recovery-title">Recuperar acesso</h2>
+          <p>Informe a pergunta de segurança, a resposta e o código guardado no cadastro.</p>
+        </div>
+      </div>
+      <button type="button" class="nx-modal-close" data-modal-close="modal-auth-recovery" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="auth-recovery-form" class="auth-form nx-modal-form hidden">
+      <div class="nx-modal-body">
+        <div class="nx-field">
+          <label for="auth-recovery-identifier">Usuário ou e-mail</label>
+          <input id="auth-recovery-identifier" required />
+        </div>
+        <div class="nx-field">
+          <label for="auth-recovery-question">Pergunta escolhida no cadastro</label>
+          <select id="auth-recovery-question"><option value="favorite_ranger">Power Ranger favorito</option><option value="first_videogame">Primeiro videogame</option><option value="childhood_hero">Herói de infância</option><option value="favorite_cartoon">Desenho favorito</option><option value="favorite_character">Personagem favorito</option></select>
+        </div>
+        <div class="nx-field">
+          <label for="auth-recovery-answer">Resposta</label>
+          <input id="auth-recovery-answer" maxlength="100" required autocomplete="off" />
+        </div>
+        <div class="nx-field">
+          <label for="auth-recovery-code">Código de recuperação</label>
+          <input id="auth-recovery-code" required autocomplete="off" />
+        </div>
+        <div class="nx-field">
+          <label for="auth-recovery-password">Nova senha (mínimo 8 caracteres)</label>
+          <div class="password-field"><input id="auth-recovery-password" type="password" minlength="8" required autocomplete="new-password" /><button type="button" class="password-toggle" data-password-target="auth-recovery-password" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+        </div>
+      </div>
+      <div class="nx-modal-footer">
+        <button id="auth-recovery-back" type="button" class="btn secondary">Voltar ao login</button>
+        <button id="auth-recovery-submit" type="submit" class="btn primary">Redefinir senha</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 13: Gerenciar sala permanente (Horizontal 2 colunas) -->
+<div id="modal-space-manage" class="nx-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-space-manage-title">
+  <div class="nx-modal nx-modal--wide">
+    <button type="button" class="studio-close-btn" data-modal-close="modal-space-manage" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div class="space-studio-grid">
+      <div class="space-studio-left">
+        <div class="space-studio-head">
+          <h2 id="modal-space-manage-title">Gerenciar sala</h2>
+          <p id="space-manage-subtitle">Detalhes, membros e permissões desta sala.</p>
+        </div>
+        <div class="space-manage-avatar-row avatar-minimal-row">
+          <label id="space-manage-avatar-trigger" for="space-manage-avatar-file" class="avatar-picker-trigger" title="Alterar foto da sala">
+            <span id="space-manage-avatar-preview" class="space-manage-avatar-preview" aria-hidden="true">S</span>
+            <span class="avatar-picker-overlay" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span>
+          </label>
+          <div id="space-manage-avatar-controls" class="profile-photo-controls">
+            <strong class="avatar-picker-title">Foto da sala</strong>
+            <input id="space-manage-avatar-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" />
+            <label for="space-manage-avatar-file" class="avatar-edit-link"><span>Editar foto</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></label>
+            <small>PNG, JPG ou WEBP.</small>
+          </div>
+        </div>
+        <form id="space-manage-form" class="space-manage-form">
+          <div class="nx-field">
+            <label for="space-manage-name">Nome da sala</label>
+            <input id="space-manage-name" maxlength="60" required />
+          </div>
+          <div class="nx-field">
+            <label for="space-manage-description">Descrição</label>
+            <input id="space-manage-description" maxlength="300" placeholder="Adicione uma descrição curta (opcional)" />
+          </div>
+          <div id="space-manage-edit-actions" class="space-manage-edit-actions">
+            <button id="space-manage-save" class="btn primary" type="submit">Salvar alterações</button>
+          </div>
+        </form>
+        <div class="space-studio-danger-footer">
+          <div class="space-manage-danger-slot">
+            <button id="space-manage-leave" class="btn danger-text hidden" type="button">Sair da sala</button>
+            <button id="space-manage-delete" class="btn danger-text hidden" type="button">Excluir sala</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-studio-right space-studio-right--members">
+        <div class="space-manage-section-head space-studio-members-head">
+          <div>
+            <strong>Membros da sala</strong>
+            <span id="space-manage-member-count" class="space-manage-count">0 membros</span>
+          </div>
+          <button id="space-manage-invite" class="btn secondary hidden" type="button">Convidar</button>
+        </div>
+        <div id="space-manage-members" class="space-manage-members space-studio-members-scroll" aria-live="polite">Carregando membros...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal existente unificado: Seletor de tela ou janela -->
+<div id="source-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-heading">
+      <div><h2 id="modal-title">O que você quer compartilhar?</h2><p>Escolha uma janela ou monitor. O áudio do Discord não será enviado.</p></div>
+      <button id="modal-close" type="button" class="icon-button" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="source-grid" class="source-grid"></div>
+    <div class="modal-footer"><span id="source-help">Clique na origem para começar.</span><button id="modal-cancel" class="btn secondary" type="button">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal existente unificado: Diálogo de confirmação -->
+<div id="confirm-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+  <div class="confirm-dialog">
+    <div class="confirm-emblem" aria-hidden="true">!</div>
+    <h2 id="confirm-title">Confirmar ação</h2>
+    <p id="confirm-message"></p>
+    <div class="confirm-buttons"><button id="confirm-cancel" type="button" class="btn secondary">Cancelar</button><button id="confirm-yes" type="button" class="btn danger">Confirmar</button></div>
+  </div>
+</div>
+
+<!-- Overlay: Reconectando ao servidor (queda de conexão com o app aberto) -->
+<div id="server-reconnect-overlay" class="server-reconnect-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="server-reconnect-title">
+  <div class="server-reconnect-card">
+    <div class="server-reconnect-logo-stage" aria-hidden="true">
+      <span class="server-reconnect-orbit"></span>
+      <img class="server-reconnect-logo" src="../assets/nexo.svg" alt="" />
+    </div>
+    <h2 id="server-reconnect-title">Reconectando ao servidor...</h2>
+    <p id="server-reconnect-detail">A conexão com o Nexo Screen foi perdida. Tentando novamente em 5s...</p>
+    <div class="server-reconnect-actions">
+      <button id="server-reconnect-now" type="button" class="btn primary">Tentar agora</button>
+      <button id="server-reconnect-dismiss" type="button" class="btn secondary">Fechar aviso</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+</body></html>
