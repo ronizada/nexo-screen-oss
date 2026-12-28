@@ -356,14 +356,15 @@ kbd {
   display: flex;
   align-items: center;
   padding: 120px 0 88px;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .hero-ambient {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -140px 0;
   pointer-events: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .hero-glow {
@@ -1023,13 +1024,14 @@ kbd {
 /* ---------- Shared Section Styling ---------- */
 .section {
   position: relative;
-  padding: 120px 0;
-  overflow: hidden;
+  padding: 116px 0;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .section-wash {
   position: absolute;
-  inset: 0;
+  inset: -120px 0;
   pointer-events: none;
   z-index: 0;
 }
@@ -1070,11 +1072,11 @@ kbd {
 
 /* ---------- SEÇÃO 2 · RECURSOS (Hairline Editorial Rows + Simulador WASAPI) ---------- */
 .section-features {
-  border-top: 1px solid var(--hairline);
+  border-top: 0;
 }
 
 .wash-features {
-  background: radial-gradient(ellipse 52% 48% at 10% 30%, rgba(146, 124, 231, 0.07) 0%, transparent 72%);
+  background: radial-gradient(ellipse 46% 36% at 14% 46%, rgba(146, 124, 231, 0.065) 0%, transparent 72%);
 }
 
 .features-split {
@@ -1287,24 +1289,24 @@ kbd {
 
 /* ---------- SEÇÃO 3 · PERFIS (Atmosfera Sutil Reativa ao Tema) ---------- */
 .section-profiles {
-  border-top: 1px solid var(--hairline);
+  border-top: 0;
 }
 
 .wash-profiles {
   transition: opacity 280ms var(--ease-out);
-  background: radial-gradient(ellipse 52% 54% at 28% 50%, rgba(146, 124, 231, 0.14) 0%, transparent 70%);
+  background: radial-gradient(ellipse 44% 38% at 28% 50%, rgba(146, 124, 231, 0.12) 0%, transparent 72%);
 }
 
 .section-profiles[data-mood="black"] .wash-profiles {
-  background: radial-gradient(ellipse 52% 54% at 28% 50%, rgba(255, 255, 255, 0.045) 0%, transparent 70%);
+  background: radial-gradient(ellipse 44% 38% at 28% 50%, rgba(255, 255, 255, 0.035) 0%, transparent 72%);
 }
 
 .section-profiles[data-mood="white"] .wash-profiles {
-  background: radial-gradient(ellipse 52% 54% at 28% 50%, rgba(228, 228, 231, 0.11) 0%, transparent 70%);
+  background: radial-gradient(ellipse 44% 38% at 28% 50%, rgba(228, 228, 231, 0.09) 0%, transparent 72%);
 }
 
 .section-profiles[data-mood="ocean"] .wash-profiles {
-  background: radial-gradient(ellipse 52% 54% at 28% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+  background: radial-gradient(ellipse 44% 38% at 28% 50%, rgba(59, 130, 246, 0.13) 0%, transparent 72%);
 }
 
 .profiles-split {
@@ -1505,13 +1507,13 @@ kbd {
 
 /* ---------- SEÇÃO 4 · INSTALADOR ONLINE ---------- */
 .section-installer {
-  border-top: 1px solid var(--hairline);
-  padding: 128px 0 116px;
+  border-top: 0;
+  padding: 120px 0 108px;
 }
 
 .wash-installer {
   background:
-    radial-gradient(ellipse 58% 48% at 50% 16%, rgba(146, 124, 231, 0.12) 0%, transparent 72%);
+    radial-gradient(ellipse 48% 36% at 50% 34%, rgba(146, 124, 231, 0.1) 0%, transparent 72%);
 }
 
 .installer-inner {
@@ -1634,8 +1636,8 @@ kbd {
 
 /* ---------- SEÇÃO 5 · FAQ EDITORIAL (Zero Caixas, Divisórias Finas) ---------- */
 .section-faq {
-  border-top: 1px solid var(--hairline);
-  padding: 104px 0;
+  border-top: 0;
+  padding: 96px 0 112px;
 }
 
 .faq-split {
@@ -1717,8 +1719,20 @@ kbd {
 
 /* ---------- Footer + SHA-256 Copiável ---------- */
 .site-footer {
-  border-top: 1px solid var(--hairline);
-  padding: 28px 0 max(28px, env(safe-area-inset-bottom, 0px));
+  position: relative;
+  border-top: 0;
+  padding: 32px 0 max(32px, env(safe-area-inset-bottom, 0px));
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 1136px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.07) 20%, rgba(255, 255, 255, 0.07) 80%, transparent 100%);
 }
 
 .footer-inner {
