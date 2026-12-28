@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -37,9 +37,10 @@
       </a>
 
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#recursos">Recursos</a>
-        <a href="#perfis">Perfis</a>
-        <a href="#instalador">Instalador</a>
+        <a href="#recursos" data-nav-link="recursos">Recursos</a>
+        <a href="#perfis" data-nav-link="perfis">Perfis</a>
+        <a href="#instalador" data-nav-link="instalador">Instalador</a>
+        <a href="#faq" data-nav-link="faq">Dúvidas</a>
       </nav>
 
       <div class="header-cta">
@@ -78,7 +79,7 @@
           </p>
 
           <div class="hero-actions reveal" style="--delay: 170ms">
-            <a id="hero-download-btn" href="/download/web-installer" class="btn-cta">
+            <a id="hero-download-btn" href="/download/web-installer" class="btn-cta" data-magnetic>
               <span class="btn-cta-label" id="hero-download-label">Baixar para Windows</span>
               <span class="btn-cta-circle" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
@@ -133,13 +134,13 @@
                   </div>
 
                   <div class="win-content">
-                    <div class="win-stage">
+                    <div class="win-stage" id="win-stage">
                       <div class="stage-top">
-                        <span class="stage-live-tag"><i class="dot-live"></i>Lucas · Transmitindo</span>
-                        <span class="stage-telemetry">1440p · 60 fps · 11 ms</span>
+                        <span class="stage-live-tag"><i class="dot-live"></i><span id="stage-live-name">Lucas · Transmitindo</span></span>
+                        <span class="stage-telemetry" id="stage-telemetry">1440p · 60 fps · 11 ms</span>
                       </div>
 
-                      <div class="stage-center">
+                      <div class="stage-center" id="stage-single">
                         <div class="stage-eq" id="stage-eq" aria-hidden="true">
                           <span style="--h: 24px; --d: 0ms"></span>
                           <span style="--h: 46px; --d: 90ms"></span>
@@ -154,7 +155,38 @@
                           <span style="--h: 36px; --d: 210ms"></span>
                           <span style="--h: 24px; --d: 150ms"></span>
                         </div>
-                        <p class="stage-caption" id="stage-caption">Áudio nativo isolado · ajuste o volume no dock</p>
+                        <p class="stage-caption" id="stage-caption">Áudio nativo isolado · teste o dock e os membros</p>
+                      </div>
+
+                      <div class="stage-grid-demo" id="stage-grid" hidden aria-label="Demonstração do Modo Grade">
+                        <div class="grid-tile is-primary">
+                          <div class="grid-tile-head">
+                            <span>Lucas</span>
+                            <small>1440p · 60 fps</small>
+                          </div>
+                          <div class="grid-tile-bars" aria-hidden="true">
+                            <span style="--h: 18px; --d: 0ms"></span>
+                            <span style="--h: 32px; --d: 90ms"></span>
+                            <span style="--h: 24px; --d: 170ms"></span>
+                            <span style="--h: 38px; --d: 50ms"></span>
+                            <span style="--h: 28px; --d: 140ms"></span>
+                            <span style="--h: 20px; --d: 210ms"></span>
+                          </div>
+                        </div>
+                        <div class="grid-tile">
+                          <div class="grid-tile-head">
+                            <span>Marina</span>
+                            <small>1080p · 60 fps</small>
+                          </div>
+                          <div class="grid-tile-bars" aria-hidden="true">
+                            <span style="--h: 14px; --d: 60ms"></span>
+                            <span style="--h: 26px; --d: 150ms"></span>
+                            <span style="--h: 34px; --d: 30ms"></span>
+                            <span style="--h: 22px; --d: 190ms"></span>
+                            <span style="--h: 30px; --d: 110ms"></span>
+                            <span style="--h: 16px; --d: 240ms"></span>
+                          </div>
+                        </div>
                       </div>
 
                       <div class="stage-dock">
@@ -167,42 +199,42 @@
                             <input id="demo-vol-slider" type="range" min="0" max="200" value="100" aria-label="Volume de demonstração de 0 a 200 por cento" />
                           </div>
                         </div>
-                        <span class="dock-icon is-on" aria-hidden="true">
+                        <span class="dock-icon is-on" aria-hidden="true" title="Transmissão ativa">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"/><path d="M8 21h8M12 17v4"/><path d="m17 8 5-5M17 3h5v5"/></svg>
                         </span>
-                        <span class="dock-icon" aria-hidden="true">
+                        <button type="button" class="dock-icon" id="demo-grid-btn" aria-label="Alternar entre Modo Foco e Modo Grade" aria-pressed="false" title="Modo Grade">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
-                        </span>
+                        </button>
                         <span class="dock-icon is-leave" aria-hidden="true">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
                         </span>
                       </div>
                     </div>
 
-                    <aside class="win-members" aria-hidden="true">
+                    <aside class="win-members" aria-label="Membros na sala de demonstração">
                       <div class="mem-group">ONLINE — 3</div>
-                      <div class="mem-row is-active">
+                      <button type="button" class="mem-row mem-btn is-active" data-demo-member="Lucas" data-demo-status="Transmitindo" data-demo-spec="1440p · 60 fps · 11 ms" aria-pressed="true">
                         <span class="mem-av av-v">L</span>
                         <div><strong>Lucas</strong><small class="c-live">Transmitindo</small></div>
-                      </div>
-                      <div class="mem-row">
+                      </button>
+                      <button type="button" class="mem-row mem-btn" data-demo-member="Marina" data-demo-status="Transmitindo" data-demo-spec="1080p · 60 fps · 14 ms" aria-pressed="false">
                         <span class="mem-av av-g">M</span>
-                        <div><strong>Marina</strong><small class="c-on">Na sala</small></div>
-                      </div>
-                      <div class="mem-row">
+                        <div><strong>Marina</strong><small class="c-on">Ao vivo</small></div>
+                      </button>
+                      <button type="button" class="mem-row mem-btn" data-demo-member="João" data-demo-status="Na sala" data-demo-spec="1440p · 30 fps · 9 ms" aria-pressed="false">
                         <span class="mem-av av-s">J</span>
                         <div><strong>João</strong><small class="c-on">Na sala</small></div>
-                      </div>
+                      </button>
                       <div class="mem-group">OFFLINE — 2</div>
-                      <div class="mem-row is-off">
+                      <div class="mem-row is-off" aria-hidden="true">
                         <span class="mem-av">B</span>
                         <div><strong>Bruno</strong><small>Offline</small></div>
                       </div>
-                      <div class="mem-row is-off">
+                      <div class="mem-row is-off" aria-hidden="true">
                         <span class="mem-av">A</span>
                         <div><strong>Ana</strong><small>Offline</small></div>
                       </div>
-                      <div class="mem-foot"><i></i>Conectado</div>
+                      <div class="mem-foot" aria-hidden="true"><i></i>Conectado</div>
                     </aside>
                   </div>
                 </div>
@@ -213,8 +245,8 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 2 · RECURSOS (EDITORIAL SPLIT + ISOLAMENTO WASAPI) -->
-    <section id="recursos" class="section section-features">
+    <!-- SEÇÃO 2 · RECURSOS (EDITORIAL SPLIT + SIMULADOR WASAPI) -->
+    <section id="recursos" class="section section-features" data-nav-section="recursos">
       <div class="section-wash wash-features" aria-hidden="true"></div>
       <div class="container features-split">
         <div class="features-lead reveal">
@@ -224,14 +256,22 @@
             Sem navegador pesado por trás, sem gambiarras de áudio virtual e sem vazar a conversa dos seus amigos na transmissão.
           </p>
 
-          <!-- VISUALIZADOR EDITORIAL DE ISOLAMENTO DE ÁUDIO WASAPI -->
-          <div class="audio-compare" aria-hidden="true">
+          <!-- SIMULADOR INTERATIVO DE ISOLAMENTO DE ÁUDIO WASAPI -->
+          <div class="audio-compare" id="audio-compare">
+            <div class="audio-compare-head">
+              <span class="audio-compare-label">Isolamento WASAPI (C++17)</span>
+              <button type="button" class="wasapi-toggle is-on" id="wasapi-toggle" aria-pressed="true">
+                <i class="wasapi-dot" aria-hidden="true"></i>
+                <span id="wasapi-toggle-label">WASAPI Ativo</span>
+              </button>
+            </div>
+
             <div class="audio-track">
               <div class="audio-track-head">
                 <span class="track-name">Áudio do jogo / filme</span>
                 <span class="track-state is-active">Capturado · 48 kHz</span>
               </div>
-              <div class="wave-bars wave-bars--active">
+              <div class="wave-bars wave-bars--active" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
               </div>
             </div>
@@ -239,9 +279,9 @@
             <div class="audio-track">
               <div class="audio-track-head">
                 <span class="track-name">Chamada do Discord</span>
-                <span class="track-state">Excluído · 0 dB</span>
+                <span class="track-state" id="discord-track-state">Excluído · 0 dB</span>
               </div>
-              <div class="wave-bars wave-bars--muted">
+              <div class="wave-bars wave-bars--discord" id="discord-wave-bars" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
               </div>
             </div>
@@ -276,7 +316,7 @@
             <div class="feature-body">
               <div class="feature-top">
                 <h3>Mini-Player, PiP e atalho inteligente</h3>
-                <span class="feature-spec">Ctrl + Shift + F10</span>
+                <span class="kbd-combo" aria-label="Atalho Ctrl + Shift + F10"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F10</kbd></span>
               </div>
               <p>Continue assistindo em miniatura arrastável ou Picture-in-Picture sempre no topo. Em tela cheia, o atalho captura só o jogo aberto; em modo janela, o monitor inteiro.</p>
             </div>
@@ -297,7 +337,7 @@
     </section>
 
     <!-- SEÇÃO 3 · ESTÚDIO DE PERFIL COM ATMOSFERA REATIVA -->
-    <section id="perfis" class="section section-profiles" data-mood="violet">
+    <section id="perfis" class="section section-profiles" data-mood="violet" data-nav-section="perfis">
       <div class="section-wash wash-profiles" aria-hidden="true"></div>
       <div class="container profiles-split">
         <div class="profile-stage reveal">
@@ -359,7 +399,7 @@
     </section>
 
     <!-- SEÇÃO 4 · INSTALADOR ONLINE COM EMBLEMA ORBITAL -->
-    <section id="instalador" class="section section-installer">
+    <section id="instalador" class="section section-installer" data-nav-section="instalador">
       <div class="section-wash wash-installer" aria-hidden="true"></div>
       <div class="container installer-inner">
         <div class="orbital-emblem reveal" aria-hidden="true">
@@ -393,7 +433,7 @@
         </div>
 
         <div class="installer-actions reveal" style="--delay: 200ms">
-          <a id="footer-download-btn" href="/download/web-installer" class="btn-cta">
+          <a id="footer-download-btn" href="/download/web-installer" class="btn-cta" data-magnetic>
             <span class="btn-cta-label">Baixar NexoScreenSetup.exe</span>
             <span class="btn-cta-circle" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
@@ -410,6 +450,54 @@
         </div>
       </div>
     </section>
+
+    <!-- SEÇÃO 5 · DÚVIDAS FREQUENTES (EDITORIAL LIMPO SEM CAIXAS) -->
+    <section id="faq" class="section section-faq" data-nav-section="faq">
+      <div class="container faq-split">
+        <div class="faq-lead reveal">
+          <p class="section-kicker">Dúvidas Frequentes</p>
+          <h2 class="section-title">Direto ao ponto antes do primeiro uso.</h2>
+        </div>
+
+        <div class="faq-list reveal" style="--delay: 80ms">
+          <details class="faq-item">
+            <summary class="faq-trigger">
+              <span>Por que o Windows SmartScreen pode exibir um aviso?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>O Nexo Screen é um aplicativo independente sem certificado comercial EV. Clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong> — cada release tem hash SHA-256 verificado automaticamente pelo instalador online.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-trigger">
+              <span>O áudio da chamada no Discord vaza na transmissão?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>Não. O módulo nativo em C++17 usa a API <strong>WASAPI Process Loopback</strong> do Windows 11 para excluir o processo da chamada na raiz da captura, transmitindo apenas o jogo, filme ou janela sem precisar de cabo virtual.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-trigger">
+              <span>Preciso baixar o instalador de novo quando sair atualização?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>Não. Ao abrir o Nexo Screen, a janela Splash verifica novas versões, baixa o pacote com verificação SHA-256 e aplica a atualização automaticamente antes de abrir a tela principal.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -419,11 +507,14 @@
         <span>Nexo Screen</span>
       </div>
       <div class="footer-meta">
-        <span id="footer-sha">SHA-256 verificado em todas as releases</span>
+        <button type="button" class="sha-copy-btn" id="footer-sha-btn" title="Clique para copiar o hash SHA-256 completo">
+          <span id="footer-sha">SHA-256 verificado em todas as releases</span>
+          <svg class="sha-copy-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
       </div>
     </div>
   </footer>
 
-  <script src="/app.js?v=5" defer></script>
+  <script src="/app.js?v=6" defer></script>
 </body>
 </html>

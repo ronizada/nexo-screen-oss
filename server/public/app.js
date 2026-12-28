@@ -4,6 +4,9 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  let latestShaFull = '';
+  let latestShaDefaultLabel = 'SHA-256 verificado em todas as releases';
+
   function formatSize(bytes) {
     const num = Number(bytes) || 0;
     if (num <= 0) return '';
@@ -17,6 +20,7 @@
     const heroMeta = document.getElementById('hero-meta');
     const factVersion = document.getElementById('fact-version');
     const footerSha = document.getElementById('footer-sha');
+    const footerShaBtn = document.getElementById('footer-sha-btn');
     const heroBtnLabel = document.getElementById('hero-download-label');
     try {
       const res = await fetch('/api/updates/latest', { cache: 'no-store' });
@@ -41,8 +45,10 @@
       if (heroMeta) heroMeta.textContent = parts.join(' · ');
 
       if (footerSha && data.installer?.sha256) {
-        footerSha.textContent = `${ver} · SHA-256: ${data.installer.sha256.slice(0, 16)}…`;
-        footerSha.title = data.installer.sha256;
+        latestShaFull = data.installer.sha256;
+        latestShaDefaultLabel = `${ver} · SHA-256: ${latestShaFull.slice(0, 16)}…`;
+        footerSha.textContent = latestShaDefaultLabel;
+        if (footerShaBtn) footerShaBtn.title = `Copiar SHA-256 completo: ${latestShaFull}`;
       }
     } catch (_) {
       if (kicker) kicker.textContent = 'WINDOWS 10 E 11 (64-BIT)';
@@ -72,8 +78,15 @@
   }, { passive: true });
   syncScrollUi();
 
-  // 3. Revelação suave por seção + pausa automática de animações em loop fora da tela
+  // 3. Revelação suave + pausa de animações off-screen + seção ativa na navbar
   const revealNodes = document.querySelectorAll('.reveal');
+  const navLinks = new Map(
+    [...document.querySelectorAll('[data-nav-link]')].map(a => [a.dataset.navLink, a])
+  );
+  function setActiveNav(id) {
+    navLinks.forEach((link, key) => link.classList.toggle('is-active', key === id));
+  }
+
   if (reducedMotion || !('IntersectionObserver' in window)) {
     revealNodes.forEach(el => el.classList.add('is-visible'));
   } else {
@@ -94,6 +107,16 @@
       });
     }, { threshold: 0.01 });
     animatedSections.forEach(sec => visIo.observe(sec));
+
+    const navSections = document.querySelectorAll('[data-nav-section]');
+    const navIo = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActiveNav(entry.target.dataset.navSection);
+        }
+      });
+    }, { rootMargin: '-38% 0px -48% 0px', threshold: 0 });
+    navSections.forEach(sec => navIo.observe(sec));
   }
 
   // 4. Hero spotlight compositor-only (translate3d, zero layout thrash)
@@ -132,7 +155,7 @@
     });
   }
 
-  // 5. Tilt 3D amortecido (interpolação suave por rAF — sensação física sem "tranco")
+  // 5. Tilt 3D amortecido (interpolação suave por rAF)
   function attachDampedTilt(el, maxDeg) {
     if (!el || reducedMotion || !finePointer) return;
     let targetRx = 0, targetRy = 0, curRx = 0, curRy = 0, rafId = 0;
@@ -168,14 +191,104 @@
   attachDampedTilt(document.getElementById('hero-tilt'), 2.8);
   attachDampedTilt(document.getElementById('profile-tilt'), 4.5);
 
-  // 6. Controle interativo do volume vertical (0-200%) + clique para mutar
+  // 6. Botões CTA com atração magnética sutil (máx 4px amortecido via rAF)
+  if (!reducedMotion && finePointer) {
+    document.querySelectorAll('[data-magnetic]').forEach(btn => {
+      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+      const maxShift = 4;
+      const step = () => {
+        cx += (tx - cx) * 0.2;
+        cy += (ty - cy) * 0.2;
+        btn.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
+        if (Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05) {
+          raf = requestAnimationFrame(step);
+        } else {
+          cx = tx;
+          cy = ty;
+          btn.style.transform = (cx === 0 && cy === 0) ? '' : `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
+          raf = 0;
+        }
+      };
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        tx = (((e.clientX - r.left) / r.width) - 0.5) * 2 * maxShift;
+        ty = (((e.clientY - r.top) / r.height) - 0.5) * 2 * maxShift;
+        if (!raf) raf = requestAnimationFrame(step);
+      });
+      btn.addEventListener('pointerleave', () => {
+        tx = 0;
+        ty = 0;
+        if (!raf) raf = requestAnimationFrame(step);
+      });
+    });
+  }
+
+  // 7. Palco interativo: volume (0-200%), mute, Modo Grade e seleção de membro
+  const winStage = document.getElementById('win-stage');
+  const stageSingle = document.getElementById('stage-single');
+  const stageGrid = document.getElementById('stage-grid');
+  const gridBtn = document.getElementById('demo-grid-btn');
+  const stageLiveName = document.getElementById('stage-live-name');
+  const stageTelemetry = document.getElementById('stage-telemetry');
   const volSlider = document.getElementById('demo-vol-slider');
   const volLabel = document.getElementById('demo-vol-label');
   const muteBtn = document.getElementById('demo-mute-btn');
   const stageEq = document.getElementById('stage-eq');
   const stageCaption = document.getElementById('stage-caption');
+  const memberButtons = document.querySelectorAll('[data-demo-member]');
+
+  let gridMode = false;
+  let activeMemberName = 'Lucas';
+  let activeMemberStatus = 'Transmitindo';
+  let activeMemberSpec = '1440p · 60 fps · 11 ms';
+
+  function syncStageHeader() {
+    if (gridMode) {
+      if (stageLiveName) stageLiveName.textContent = 'Modo Grade · 2 ao vivo';
+      if (stageTelemetry) stageTelemetry.textContent = 'P2P Direto · 11 ms';
+    } else {
+      if (stageLiveName) stageLiveName.textContent = `${activeMemberName} · ${activeMemberStatus}`;
+      if (stageTelemetry) stageTelemetry.textContent = activeMemberSpec;
+    }
+  }
+
+  if (gridBtn && stageSingle && stageGrid) {
+    gridBtn.addEventListener('click', () => {
+      gridMode = !gridMode;
+      gridBtn.classList.toggle('is-on', gridMode);
+      gridBtn.setAttribute('aria-pressed', String(gridMode));
+      stageSingle.hidden = gridMode;
+      stageGrid.hidden = !gridMode;
+      syncStageHeader();
+    });
+  }
+
+  if (memberButtons.length) {
+    memberButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMemberName = btn.dataset.demoMember || 'Lucas';
+        activeMemberStatus = btn.dataset.demoStatus || 'Transmitindo';
+        activeMemberSpec = btn.dataset.demoSpec || '1440p · 60 fps · 11 ms';
+        memberButtons.forEach(other => {
+          const on = other === btn;
+          other.classList.toggle('is-active', on);
+          other.setAttribute('aria-pressed', String(on));
+        });
+        if (gridMode && gridBtn && stageSingle && stageGrid) {
+          gridMode = false;
+          gridBtn.classList.remove('is-on');
+          gridBtn.setAttribute('aria-pressed', 'false');
+          stageSingle.hidden = false;
+          stageGrid.hidden = true;
+        }
+        syncStageHeader();
+      });
+    });
+  }
+
   if (volSlider && volLabel) {
     let lastNonZero = 100;
+    const gridBars = document.querySelectorAll('.grid-tile-bars');
     const syncVolume = () => {
       const v = Number(volSlider.value) || 0;
       if (v > 0) lastNonZero = v;
@@ -185,15 +298,17 @@
         muteBtn.classList.toggle('is-muted', v === 0);
         muteBtn.setAttribute('aria-pressed', String(v === 0));
       }
+      if (winStage) winStage.classList.toggle('is-muted', v === 0);
+      const scale = Math.max(0.22, Math.min(1.18, 0.22 + (v / 200) * 0.96));
       if (stageEq) {
         stageEq.classList.toggle('is-muted', v === 0);
-        const scale = Math.max(0.22, Math.min(1.18, 0.22 + (v / 200) * 0.96));
         stageEq.style.setProperty('--vol-scale', scale.toFixed(2));
       }
+      gridBars.forEach(el => el.style.setProperty('--vol-scale', scale.toFixed(2)));
       if (stageCaption) {
         if (v === 0) stageCaption.textContent = 'Áudio silenciado · clique no som para restaurar';
         else if (v > 100) stageCaption.textContent = `Boost ativo em ${v}% · limitador suave sem distorção`;
-        else stageCaption.textContent = 'Áudio nativo isolado · ajuste o volume no dock';
+        else stageCaption.textContent = 'Áudio nativo isolado · teste o dock e os membros';
       }
     };
     volSlider.addEventListener('input', syncVolume);
@@ -207,7 +322,26 @@
     syncVolume();
   }
 
-  // 7. Alternador interativo de tema do perfil com feedback tátil e aria-pressed
+  // 8. Simulador interativo de Isolamento WASAPI (Ativo vs Eco)
+  const audioCompare = document.getElementById('audio-compare');
+  const wasapiToggle = document.getElementById('wasapi-toggle');
+  const wasapiToggleLabel = document.getElementById('wasapi-toggle-label');
+  const discordTrackState = document.getElementById('discord-track-state');
+  if (audioCompare && wasapiToggle) {
+    let wasapiOn = true;
+    wasapiToggle.addEventListener('click', () => {
+      wasapiOn = !wasapiOn;
+      audioCompare.classList.toggle('is-leaking', !wasapiOn);
+      wasapiToggle.classList.toggle('is-on', wasapiOn);
+      wasapiToggle.setAttribute('aria-pressed', String(wasapiOn));
+      if (wasapiToggleLabel) wasapiToggleLabel.textContent = wasapiOn ? 'WASAPI Ativo' : 'Sem Isolamento';
+      if (discordTrackState) {
+        discordTrackState.textContent = wasapiOn ? 'Excluído · 0 dB' : 'Vazando · Eco Detectado';
+      }
+    });
+  }
+
+  // 9. Alternador interativo de tema do perfil com feedback tátil
   const profileSection = document.getElementById('perfis');
   const demoCard = document.getElementById('demo-profile-card');
   const themeButtons = document.querySelectorAll('[data-demo-theme]');
@@ -232,12 +366,33 @@
     });
   }
 
-  // 8. Logo volta ao topo com URL limpa (sem /#topo na barra de endereço)
+  // 10. Botão SHA-256 copiável no rodapé
+  const shaBtn = document.getElementById('footer-sha-btn');
+  const shaLabel = document.getElementById('footer-sha');
+  if (shaBtn && shaLabel) {
+    let copyTimer = 0;
+    shaBtn.addEventListener('click', async () => {
+      if (!latestShaFull || !navigator.clipboard?.writeText) return;
+      try {
+        await navigator.clipboard.writeText(latestShaFull);
+        clearTimeout(copyTimer);
+        shaBtn.classList.add('is-copied');
+        shaLabel.textContent = 'SHA-256 Copiado';
+        copyTimer = setTimeout(() => {
+          shaBtn.classList.remove('is-copied');
+          shaLabel.textContent = latestShaDefaultLabel;
+        }, 2000);
+      } catch (_) { /* ignore */ }
+    });
+  }
+
+  // 11. Logo volta ao topo com URL limpa
   const brandHome = document.getElementById('brand-home');
   if (brandHome) {
     brandHome.addEventListener('click', (e) => {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      setActiveNav('');
       if (window.location.hash) {
         history.replaceState(null, '', window.location.pathname || '/');
       }
