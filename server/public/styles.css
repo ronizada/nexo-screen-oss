@@ -1021,12 +1021,60 @@ kbd {
   background: var(--emerald);
 }
 
-/* ---------- Shared Section Styling ---------- */
+/* ---------- Shared Section Styling (Linear Top-Lit Wash + Chapter Strip) ---------- */
 .section {
   position: relative;
-  padding: 116px 0;
+  padding: 112px 0;
   overflow-x: clip;
   overflow-y: visible;
+}
+
+.section-tonal-wash {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.028) 0%,
+    rgba(255, 255, 255, 0.008) 120px,
+    transparent 290px
+  );
+}
+
+.chapter-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 36px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.chapter-index {
+  color: var(--lavender);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-label {
+  color: var(--ink-2);
+}
+
+.chapter-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.03) 48%,
+    transparent 100%
+  );
+}
+
+.kicker-num {
+  color: var(--violet);
+  font-variant-numeric: tabular-nums;
 }
 
 .section-wash {
@@ -1287,26 +1335,74 @@ kbd {
   text-wrap: pretty;
 }
 
-/* ---------- SEÇÃO 3 · PERFIS (Atmosfera Sutil Reativa ao Tema) ---------- */
+/* ---------- SEÇÃO 3 · PERFIS (Laje Elevada Raycast com Double-Ring + Specular Top) ---------- */
 .section-profiles {
   border-top: 0;
+  padding: 88px 0;
+}
+
+.profile-slab {
+  position: relative;
+  border-radius: 26px;
+  padding: clamp(36px, 5vw, 64px);
+  overflow: hidden;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, #131317 0%, #0d0d10 100%) padding-box,
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.05) 38%,
+      rgba(255, 255, 255, 0.02) 100%
+    ) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 28px 64px -26px rgba(0, 0, 0, 0.78);
+}
+
+.profile-slab::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1px;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+}
+
+.profile-slab > * {
+  position: relative;
+  z-index: var(--z-base);
+}
+
+.profile-slab .section-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
 
 .wash-profiles {
   transition: opacity 280ms var(--ease-out);
-  background: radial-gradient(ellipse 44% 38% at 28% 50%, rgba(146, 124, 231, 0.12) 0%, transparent 72%);
+  background: radial-gradient(ellipse 52% 62% at 24% 55%, rgba(146, 124, 231, 0.13) 0%, transparent 72%);
 }
 
 .section-profiles[data-mood="black"] .wash-profiles {
-  background: radial-gradient(ellipse 44% 38% at 28% 50%, rgba(255, 255, 255, 0.035) 0%, transparent 72%);
+  background: radial-gradient(ellipse 52% 62% at 24% 55%, rgba(255, 255, 255, 0.04) 0%, transparent 72%);
 }
 
 .section-profiles[data-mood="white"] .wash-profiles {
-  background: radial-gradient(ellipse 44% 38% at 28% 50%, rgba(228, 228, 231, 0.09) 0%, transparent 72%);
+  background: radial-gradient(ellipse 52% 62% at 24% 55%, rgba(228, 228, 231, 0.09) 0%, transparent 72%);
 }
 
 .section-profiles[data-mood="ocean"] .wash-profiles {
-  background: radial-gradient(ellipse 44% 38% at 28% 50%, rgba(59, 130, 246, 0.13) 0%, transparent 72%);
+  background: radial-gradient(ellipse 52% 62% at 24% 55%, rgba(59, 130, 246, 0.14) 0%, transparent 72%);
 }
 
 .profiles-split {
@@ -1505,15 +1601,44 @@ kbd {
 .swatch-white { background: linear-gradient(135deg, #ffffff, #a1a1aa); }
 .swatch-ocean { background: linear-gradient(135deg, #60a5fa, #1e3a8a); }
 
-/* ---------- SEÇÃO 4 · INSTALADOR ONLINE ---------- */
+/* ---------- SEÇÃO 4 · INSTALADOR ONLINE (Horizon Light-Beam Contido) ---------- */
 .section-installer {
   border-top: 0;
   padding: 120px 0 108px;
 }
 
-.wash-installer {
-  background:
-    radial-gradient(ellipse 48% 36% at 50% 34%, rgba(146, 124, 231, 0.1) 0%, transparent 72%);
+.section-horizon .horizon-beam {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(820px, 86vw);
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 22%,
+    rgba(146, 124, 231, 0.44) 50%,
+    rgba(255, 255, 255, 0.08) 78%,
+    transparent 100%
+  );
+}
+
+.section-horizon .horizon-beam::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 80vw);
+  height: 150px;
+  background: radial-gradient(
+    ellipse 58% 100% at 50% 0%,
+    rgba(146, 124, 231, 0.11) 0%,
+    rgba(146, 124, 231, 0.03) 45%,
+    transparent 76%
+  );
 }
 
 .installer-inner {

@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=7" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -245,13 +245,19 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 2 · RECURSOS (EDITORIAL SPLIT + SIMULADOR WASAPI) -->
-    <section id="recursos" class="section section-features" data-nav-section="recursos">
+    <!-- SEÇÃO 2 · RECURSOS (TOP-LIT TONAL WASH + CHAPTER STRIP + SIMULADOR WASAPI) -->
+    <section id="recursos" class="section section-features section-tonal-wash" data-nav-section="recursos">
       <div class="section-wash wash-features" aria-hidden="true"></div>
-      <div class="container features-split">
-        <div class="features-lead reveal">
-          <p class="section-kicker">Engenharia para Windows</p>
-          <h2 class="section-title">Desenhado para rodar leve, limpo e direto.</h2>
+      <div class="container">
+        <div class="chapter-strip reveal" aria-hidden="true">
+          <span class="chapter-index">01</span>
+          <span class="chapter-label">Engenharia para Windows</span>
+          <span class="chapter-rule"></span>
+        </div>
+
+        <div class="features-split">
+          <div class="features-lead reveal">
+            <h2 class="section-title">Desenhado para rodar leve, limpo e direto.</h2>
           <p class="section-desc">
             Sem navegador pesado por trás, sem gambiarras de áudio virtual e sem vazar a conversa dos seus amigos na transmissão.
           </p>
@@ -333,74 +339,84 @@
             </div>
           </article>
         </div>
+        </div>
       </div>
     </section>
 
-    <!-- SEÇÃO 3 · ESTÚDIO DE PERFIL COM ATMOSFERA REATIVA -->
+    <!-- SEÇÃO 3 · ESTÚDIO DE PERFIL (LAJE ELEVADA RAYCAST COM DOUBLE-RING) -->
     <section id="perfis" class="section section-profiles" data-mood="violet" data-nav-section="perfis">
-      <div class="section-wash wash-profiles" aria-hidden="true"></div>
-      <div class="container profiles-split">
-        <div class="profile-stage reveal">
-          <div class="profile-tilt-wrap" id="profile-tilt">
-            <div id="demo-profile-card" class="demo-profile-card theme-violet">
-              <div class="demo-profile-banner"></div>
-              <div class="demo-profile-head">
-                <div class="demo-profile-avatar">
-                  <span>J</span>
-                  <i class="demo-profile-dot"></i>
+      <div class="container">
+        <div class="profile-slab">
+          <div class="section-wash wash-profiles" aria-hidden="true"></div>
+          <div class="chapter-strip reveal" aria-hidden="true">
+            <span class="chapter-index">02</span>
+            <span class="chapter-label">Estúdio de Perfil</span>
+            <span class="chapter-rule"></span>
+          </div>
+
+          <div class="profiles-split">
+            <div class="profile-stage reveal">
+              <div class="profile-tilt-wrap" id="profile-tilt">
+                <div id="demo-profile-card" class="demo-profile-card theme-violet">
+                  <div class="demo-profile-banner"></div>
+                  <div class="demo-profile-head">
+                    <div class="demo-profile-avatar">
+                      <span>J</span>
+                      <i class="demo-profile-dot"></i>
+                    </div>
+                    <div class="demo-profile-status">Jogando com a equipe</div>
+                  </div>
+                  <div class="demo-profile-body">
+                    <div class="demo-profile-id">
+                      <strong>João Silva</strong>
+                      <span>@joaosilva · Online</span>
+                    </div>
+                    <div class="demo-profile-block">
+                      <small>SOBRE MIM</small>
+                      <p>Transmissões em 1440p 60 FPS sem atraso.</p>
+                    </div>
+                    <div class="demo-profile-block">
+                      <small>MEMBRO DESDE</small>
+                      <p>26 de out. de 2026</p>
+                    </div>
+                  </div>
                 </div>
-                <div class="demo-profile-status">Jogando com a equipe</div>
               </div>
-              <div class="demo-profile-body">
-                <div class="demo-profile-id">
-                  <strong>João Silva</strong>
-                  <span>@joaosilva · Online</span>
-                </div>
-                <div class="demo-profile-block">
-                  <small>SOBRE MIM</small>
-                  <p>Transmissões em 1440p 60 FPS sem atraso.</p>
-                </div>
-                <div class="demo-profile-block">
-                  <small>MEMBRO DESDE</small>
-                  <p>26 de out. de 2026</p>
-                </div>
+            </div>
+
+            <div class="profiles-copy reveal" style="--delay: 80ms">
+              <h2 class="section-title">Seu cartão reage a qualquer cor ou degradê.</h2>
+              <p class="section-desc">
+                Combine banner, avatar, frase de status e um degradê em 2 cores — do preto absoluto ao branco fosco. O contraste dos textos se calibra sozinho e sincroniza ao vivo para quem está na sala.
+              </p>
+
+              <div class="theme-picker" role="group" aria-label="Experimentar temas de perfil">
+                <button type="button" class="theme-choice is-active" data-demo-theme="violet" aria-pressed="true">
+                  <span class="swatch swatch-violet" aria-hidden="true"></span>
+                  <span>Roxo Noite</span>
+                </button>
+                <button type="button" class="theme-choice" data-demo-theme="black" aria-pressed="false">
+                  <span class="swatch swatch-black" aria-hidden="true"></span>
+                  <span>Preto Puro</span>
+                </button>
+                <button type="button" class="theme-choice" data-demo-theme="white" aria-pressed="false">
+                  <span class="swatch swatch-white" aria-hidden="true"></span>
+                  <span>Branco Fosco</span>
+                </button>
+                <button type="button" class="theme-choice" data-demo-theme="ocean" aria-pressed="false">
+                  <span class="swatch swatch-ocean" aria-hidden="true"></span>
+                  <span>Azul Noite</span>
+                </button>
               </div>
             </div>
           </div>
         </div>
-
-        <div class="profiles-copy reveal" style="--delay: 80ms">
-          <p class="section-kicker">Estúdio de Perfil</p>
-          <h2 class="section-title">Seu cartão reage a qualquer cor ou degradê.</h2>
-          <p class="section-desc">
-            Combine banner, avatar, frase de status e um degradê em 2 cores — do preto absoluto ao branco fosco. O contraste dos textos se calibra sozinho e sincroniza ao vivo para quem está na sala.
-          </p>
-
-          <div class="theme-picker" role="group" aria-label="Experimentar temas de perfil">
-            <button type="button" class="theme-choice is-active" data-demo-theme="violet" aria-pressed="true">
-              <span class="swatch swatch-violet" aria-hidden="true"></span>
-              <span>Roxo Noite</span>
-            </button>
-            <button type="button" class="theme-choice" data-demo-theme="black" aria-pressed="false">
-              <span class="swatch swatch-black" aria-hidden="true"></span>
-              <span>Preto Puro</span>
-            </button>
-            <button type="button" class="theme-choice" data-demo-theme="white" aria-pressed="false">
-              <span class="swatch swatch-white" aria-hidden="true"></span>
-              <span>Branco Fosco</span>
-            </button>
-            <button type="button" class="theme-choice" data-demo-theme="ocean" aria-pressed="false">
-              <span class="swatch swatch-ocean" aria-hidden="true"></span>
-              <span>Azul Noite</span>
-            </button>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- SEÇÃO 4 · INSTALADOR ONLINE COM EMBLEMA ORBITAL -->
-    <section id="instalador" class="section section-installer" data-nav-section="instalador">
-      <div class="section-wash wash-installer" aria-hidden="true"></div>
+    <!-- SEÇÃO 4 · INSTALADOR ONLINE (HORIZON LIGHT-BEAM CONTIDO) -->
+    <section id="instalador" class="section section-installer section-horizon" data-nav-section="instalador">
+      <div class="horizon-beam" aria-hidden="true"></div>
       <div class="container installer-inner">
         <div class="orbital-emblem reveal" aria-hidden="true">
           <span class="orbit-ring orbit-ring--1"></span>
@@ -408,7 +424,7 @@
           <img src="/nexo.svg" alt="" width="64" height="64" class="orbital-logo" />
         </div>
 
-        <p class="section-kicker reveal" style="--delay: 40ms">Instalador Online Oficial</p>
+        <p class="section-kicker reveal" style="--delay: 40ms"><span class="kicker-num">03</span> · Instalador Online Oficial</p>
         <h2 class="section-title installer-title reveal" style="--delay: 80ms">Baixe uma vez.<br />Sempre na última versão.</h2>
         <p class="section-desc installer-desc reveal" style="--delay: 120ms">
           O <code>NexoScreenSetup.exe</code> tem cerca de 250 KB, consulta o servidor em tempo real, valida o hash SHA-256 nativamente no Windows e instala o Nexo Screen pronto para uso.
@@ -451,13 +467,19 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 5 · DÚVIDAS FREQUENTES (EDITORIAL LIMPO SEM CAIXAS) -->
-    <section id="faq" class="section section-faq" data-nav-section="faq">
-      <div class="container faq-split">
-        <div class="faq-lead reveal">
-          <p class="section-kicker">Dúvidas Frequentes</p>
-          <h2 class="section-title">Direto ao ponto antes do primeiro uso.</h2>
+    <!-- SEÇÃO 5 · DÚVIDAS FREQUENTES (TOP-LIT WASH + CHAPTER STRIP) -->
+    <section id="faq" class="section section-faq section-tonal-wash" data-nav-section="faq">
+      <div class="container">
+        <div class="chapter-strip reveal" aria-hidden="true">
+          <span class="chapter-index">04</span>
+          <span class="chapter-label">Dúvidas Frequentes</span>
+          <span class="chapter-rule"></span>
         </div>
+
+        <div class="faq-split">
+          <div class="faq-lead reveal">
+            <h2 class="section-title">Direto ao ponto antes do primeiro uso.</h2>
+          </div>
 
         <div class="faq-list reveal" style="--delay: 80ms">
           <details class="faq-item">
@@ -496,6 +518,7 @@
             </div>
           </details>
         </div>
+        </div>
       </div>
     </section>
   </main>
@@ -515,6 +538,6 @@
     </div>
   </footer>
 
-  <script src="/app.js?v=6" defer></script>
+  <script src="/app.js?v=8" defer></script>
 </body>
 </html>

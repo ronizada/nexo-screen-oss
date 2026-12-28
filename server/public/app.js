@@ -56,9 +56,17 @@
     }
   }
 
-  // 2. Barra de progresso de leitura + header vidro ao rolar (GPU-only)
+  // 2. Barra de progresso, header vidro e seção ativa na navbar (determinístico no scroll)
   const header = document.getElementById('site-header');
   const progressBar = document.getElementById('scroll-progress');
+  const navLinks = new Map(
+    [...document.querySelectorAll('[data-nav-link]')].map(a => [a.dataset.navLink, a])
+  );
+  const navSections = [...document.querySelectorAll('[data-nav-section]')];
+  function setActiveNav(id) {
+    navLinks.forEach((link, key) => link.classList.toggle('is-active', key === id));
+  }
+
   let scrollTicking = false;
   function syncScrollUi() {
     scrollTicking = false;
@@ -69,6 +77,20 @@
       const ratio = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
       progressBar.style.transform = `scaleX(${ratio})`;
     }
+    if (navSections.length) {
+      if (y < 220) {
+        setActiveNav('');
+      } else {
+        const triggerY = window.innerHeight * 0.42;
+        let current = '';
+        for (const sec of navSections) {
+          if (sec.getBoundingClientRect().top <= triggerY) {
+            current = sec.dataset.navSection || '';
+          }
+        }
+        setActiveNav(current);
+      }
+    }
   }
   window.addEventListener('scroll', () => {
     if (!scrollTicking) {
@@ -78,14 +100,8 @@
   }, { passive: true });
   syncScrollUi();
 
-  // 3. Revelação suave + pausa de animações off-screen + seção ativa na navbar
+  // 3. Revelação suave + pausa de animações off-screen
   const revealNodes = document.querySelectorAll('.reveal');
-  const navLinks = new Map(
-    [...document.querySelectorAll('[data-nav-link]')].map(a => [a.dataset.navLink, a])
-  );
-  function setActiveNav(id) {
-    navLinks.forEach((link, key) => link.classList.toggle('is-active', key === id));
-  }
 
   if (reducedMotion || !('IntersectionObserver' in window)) {
     revealNodes.forEach(el => el.classList.add('is-visible'));
@@ -107,16 +123,6 @@
       });
     }, { threshold: 0.01 });
     animatedSections.forEach(sec => visIo.observe(sec));
-
-    const navSections = document.querySelectorAll('[data-nav-section]');
-    const navIo = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          setActiveNav(entry.target.dataset.navSection);
-        }
-      });
-    }, { rootMargin: '-38% 0px -48% 0px', threshold: 0 });
-    navSections.forEach(sec => navIo.observe(sec));
   }
 
   // 4. Hero spotlight compositor-only (translate3d, zero layout thrash)
