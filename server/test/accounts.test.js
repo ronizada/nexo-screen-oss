@@ -20,6 +20,7 @@ test('cadastro exige login, email e pergunta válidos', () => {
     password: 'senha muito longa', recoveryQuestion: QUESTIONS[0], recoveryAnswer: 'Rosa' };
   const parsed = validateRegistration(valid, fail);
   assert.equal(parsed.username, 'alex_dev');
+  assert.equal(validateRegistration({ ...valid, username: '@Alex_dev' }, fail).username, 'alex_dev');
   assert.equal(parsed.email, 'alex@example.com');
   assert.equal(parsed.recoveryAnswer, 'rosa');
   assert.throws(() => validateRegistration({ ...valid, password: '123' }, fail), /senha/i);

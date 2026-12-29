@@ -29,7 +29,7 @@ async function verifySecret(secret, value) {
 }
 
 function validateRegistration(input, fail) {
-  const username = String(input.username || '').trim().toLowerCase();
+  const username = String(input.username || '').trim().replace(/^@+/, '').toLowerCase();
   const email = String(input.email || '').trim().toLowerCase();
   const displayName = String(input.displayName || '').trim();
   const password = input.password;
@@ -130,7 +130,8 @@ async function sessionUser(pool, req, fail) {
   return rows[0];
 }
 
-function createAccountHandler({ database, rooms, telemetry, fail, json, bodyJson, limit }) {
+function createAccountHandler({ database, rooms, telemetry, fail, json, bodyJson, limit, clientIp }) {
+  const getIp = req => (typeof clientIp === 'function' ? clientIp(req) : String(req.socket?.remoteAddress || 'unknown'));
   const routes = new Set(['/api/auth/register', '/api/auth/login', '/api/auth/logout',
     '/api/auth/me', '/api/auth/recovery/reset', '/api/profile/me', '/api/profile/avatar', '/api/profile/banner']);
   function touchAccountActivity(pool, userId, req) {
@@ -270,7 +271,7 @@ function createAccountHandler({ database, rooms, telemetry, fail, json, bodyJson
     const input = await bodyJson(req);
     if (route === '/api/auth/register') {
       const details = validateRegistration(input, fail);
-      throttle('register-ip', req.socket.remoteAddress || 'unknown', fail);
+      throttle('register-ip', getIp(req), fail);
       throttle('register-email', details.email, fail);
       const [passwordHash, answerHash] = await Promise.all([
         hashSecret(details.password), hashSecret(details.recoveryAnswer)
@@ -299,8 +300,8 @@ function createAccountHandler({ database, rooms, telemetry, fail, json, bodyJson
       } finally { client.release(); }
     }
     if (route === '/api/auth/login') {
-      const identifier = String(input.identifier || '').trim().toLowerCase();
-      throttle('login', `${req.socket.remoteAddress}:${identifier}`, fail);
+      const identifier = String(input.identifier || '').trim().replace(/^@+/, '').toLowerCase();
+      throttle('login', `${getIp(req)}:${identifier}`, fail);
       const { rows } = await pool.query(`SELECT * FROM nexo_users WHERE username=$1 OR email=$1`, [identifier]);
       if (!rows[0] || typeof input.password !== 'string' ||
           !(await verifySecret(input.password, rows[0].password_hash))) {
@@ -324,8 +325,8 @@ function createAccountHandler({ database, rooms, telemetry, fail, json, bodyJson
       return json(res, 200, { ok: true });
     }
     if (route === '/api/auth/recovery/reset') {
-      const identifier = String(input.identifier || '').trim().toLowerCase();
-      throttle('recover', `${req.socket.remoteAddress}:${identifier}`, fail);
+      const identifier = String(input.identifier || '').trim().replace(/^@+/, '').toLowerCase();
+      throttle('recover', `${getIp(req)}:${identifier}`, fail);
       validatePassword(input.newPassword, fail);
       const invalid = () => fail('RECOVERY_INVALID', 'Não foi possível recuperar a conta com os dados informados.', 401);
       if (!QUESTIONS.includes(input.recoveryQuestion) || typeof input.recoveryAnswer !== 'string' ||

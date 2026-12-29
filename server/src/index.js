@@ -101,7 +101,7 @@ function bodyJson(req) {
   });
 }
 
-const accountHandler = createAccountHandler({ database, rooms, telemetry, fail, json, bodyJson, limit });
+const accountHandler = createAccountHandler({ database, rooms, telemetry, fail, json, bodyJson, limit, clientIp });
 const spacesHandler = createSpaceHandler({ database, rooms, fail, json, bodyJson, limit });
 const updatesHandler = createUpdatesHandler({ fail, json, limit, telemetry });
 const adminHandler = createAdminHandler({ database, rooms, telemetry, fail, json, bodyJson });
@@ -145,15 +145,21 @@ async function serveStaticSite(req, res, route) {
   }
 }
 
+function clientIp(req) {
+  const cfIp = String(req.headers?.['cf-connecting-ip'] || '').trim();
+  if (cfIp) return cfIp;
+  const xff = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
+  if (xff) return xff;
+  return String(req.socket?.remoteAddress || 'unknown');
+}
+
 function limit(req) {
-  // Apenas mitigação simples: em produção considerar IP real do proxy confiável,
-  // limite global e rate-limit compartilhado.
-  const ip = String(req.socket.remoteAddress || 'unknown');
+  const ip = clientIp(req);
   let item = clientsByIp.get(ip);
   if (!item || item.until < Date.now()) item = { count: 0, until: Date.now() + 60_000 };
   item.count++;
   clientsByIp.set(ip, item);
-  if (item.count > 60) throw fail('RATE_LIMIT', 'Muitas tentativas. Aguarde um minuto.', 429);
+  if (item.count > 120) throw fail('RATE_LIMIT', 'Muitas tentativas. Aguarde um minuto.', 429);
 }
 
 function iceServers() {
@@ -209,7 +215,7 @@ const httpServer = http.createServer(async (req, res) => {
     }
     if (route === '/api/rooms/join') {
       // Convites curtos são fáceis de adivinhar: 10 erros bloqueiam novas tentativas por 15 min.
-      const ip = String(req.socket.remoteAddress || 'unknown');
+      const ip = clientIp(req);
       let entry = failedJoins.get(ip);
       if (!entry || entry.until < Date.now()) entry = { count: 0, until: Date.now() + 15 * 60_000 };
       if (entry.count >= 10) throw fail('JOIN_LIMIT', 'Muitas tentativas de código. Aguarde 15 minutos.', 429);
@@ -236,10 +242,16 @@ const httpServer = http.createServer(async (req, res) => {
     }
     throw fail('NOT_FOUND', 'Rota não encontrada.', 404);
   } catch (error) {
-    if ((error.status || 500) === 500) console.error(JSON.stringify({
-      app: 'nexo-signaling', event: 'http-error', code: error.code || 'INTERNAL'
-    }));
-    if (!res.destroyed && !res.writableEnded) json(res, error.status || 500,
+    const status = error.status || 500;
+    if (status === 500) {
+      console.error(JSON.stringify({
+        time: new Date().toISOString(), app: 'nexo-signaling', event: 'http-error',
+        route: reqRoute, code: error.code || 'INTERNAL',
+      }));
+    } else if (reqRoute.startsWith('/api/auth/')) {
+      logSignal('auth-rejected', { route: reqRoute, status, code: error.code || 'AUTH_ERROR' });
+    }
+    if (!res.destroyed && !res.writableEnded) json(res, status,
       { error: { code: error.code || 'INTERNAL', message: error.status ? error.message : 'Erro interno.' } });
   }
 });
